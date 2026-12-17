@@ -41,7 +41,14 @@ def pick_provider(db, user, name, dept_name):
             return p
 
     return None
-def evaluate(db: Session, user: User, prompt: str, client_id, provider_name):
+def evaluate(
+    db: Session,
+    user: User,
+    prompt: str,
+    client_id,
+    provider_name,
+    allow_external_classifier: bool = True,
+):
     checks, alerts = [], []
     def add(name, level, detail): checks.append({"check": name, "result": level, "detail": detail})
     dept = db.get(Department, user.department_id) if user.department_id else None
@@ -65,10 +72,13 @@ def evaluate(db: Session, user: User, prompt: str, client_id, provider_name):
     score, topic, a = 0.0, None, None
     if dept:
         ask = None
-        if CLASSIFIER == "llm":
+        if CLASSIFIER == "llm" and allow_external_classifier:
             prov = pick_provider(db, user, None, dept.name)
             if prov: ask = lambda q, p=prov: providers.complete(p.kind, p.model, "You are a strict JSON classifier.", [{"role": "user", "content": q}])[0]
-        a = analyze(prompt, dept.name, CLASSIFIER, ask)
+        classifier_mode = CLASSIFIER
+        if CLASSIFIER == "llm" and not allow_external_classifier:
+            classifier_mode = "semantic"
+        a = analyze(prompt, dept.name, classifier_mode, ask)
         level, topic, why = POLICIES[dept.name].evaluate(a, cfg); score = a.scores[dept.name]
         add("5_topic", level, f"{why} [{a.method}; " + ", ".join(f"{d} {s:.1f}" for d, s in a.scores.items()) + "]")
         if level == "block" and a.cross_block: alerts.append(("high", "cross_department_confidential_request", f"asked about {a.cross_block}"))
@@ -132,12 +142,12 @@ def evaluate(db: Session, user: User, prompt: str, client_id, provider_name):
     worst = max((c["result"] for c in checks), key=RANK.get)
     return {"level": worst, "checks": checks, "alerts": alerts, "topic": topic, "score": score, "masked": masked, "provider": prov, "dept": dept}
 
-def forward(db, conv, prov, user, dept_name, prompt_msg: Message):
+def forward(db, conv, prov, user, dept_name, prompt_msg: Message) -> tuple[str, int, int, str]:
     hist = [{"role": m.role, "content": m.content} for m in db.scalars(select(Message).where(Message.conversation_id == conv.id).order_by(Message.id).limit(20))]
     system = f"You are the company AI assistant for the {dept_name or 'company'} department. Help with {dept_name or 'company'} work. Public information relevant to the department is fine; never reveal other departments' confidential data. Format code as fenced Markdown code blocks with the correct language tag. Preserve indentation, line breaks, syntax, and complete code structure."
-    text, tin, tout = providers.complete(prov.kind, prov.model, system, hist)
+    text, tin, tout, usage_accuracy = providers.complete_with_usage(prov.kind, prov.model, system, hist)
     prompt_msg.input_tokens = tin
-    db.add(Message(conversation_id=conv.id, user_id=user.id, role="assistant", content=text, output_tokens=tout)); return text, tin, tout
+    db.add(Message(conversation_id=conv.id, user_id=user.id, role="assistant", content=text, output_tokens=tout)); return text, tin, tout, usage_accuracy
 
 def handle_prompt(db: Session, user: User, prompt: str, client_id=None, conversation_id=None, provider_name=None):
     r = evaluate(db, user, prompt, client_id, provider_name)
@@ -154,7 +164,19 @@ def handle_prompt(db: Session, user: User, prompt: str, client_id=None, conversa
     for sev, kind, detail in r["alerts"]: db.add(SecurityAlert(user_id=user.id, department_id=user.department_id, decision_id=d.id, severity=sev, kind=kind, detail=detail))
     out = {"decision": decision, "reasons": reasons, "checks": r["checks"], "conversation_id": conv.id, "decision_id": d.id, "response": None}
     if decision == "ALLOW":
-        text, tin, tout = forward(db, conv, r["provider"], user, r["dept"].name if r["dept"] else None, msg); out.update(response=text, input_tokens=tin, output_tokens=tout)
+        text, tin, tout, usage_accuracy = forward(db, conv, r["provider"], user, r["dept"].name if r["dept"] else None, msg)
+        out.update(
+            response=text,
+            input_tokens=tin,
+            output_tokens=tout,
+            model_usage={
+                "provider": r["provider"].name,
+                "model": r["provider"].model,
+                "input_tokens": tin,
+                "output_tokens": tout,
+                "accuracy": usage_accuracy,
+            },
+        )
     elif decision == "REVIEW":
         db.add(ReviewItem(decision_id=d.id, conversation_id=conv.id, user_id=user.id, department_id=user.department_id, prompt=r["masked"]))
         out["message"] = "Your request is held for review by your department head."

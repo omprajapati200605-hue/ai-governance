@@ -29,6 +29,17 @@ class User(Base):
 class Client(Base):
     __tablename__ = "clients"; id: Mapped[int] = pk()
     department_id: Mapped[int] = mapped_column(ForeignKey("departments.id")); name: Mapped[str] = mapped_column(String(200))
+class ClientProfile(Base):
+    __tablename__ = "client_profiles"
+    client_id: Mapped[int] = mapped_column(ForeignKey("clients.id", ondelete="CASCADE"), primary_key=True)
+    industry: Mapped[str] = mapped_column(String(100))
+    contact_name: Mapped[str] = mapped_column(String(120))
+    contact_email: Mapped[str] = mapped_column(String(200))
+    phone: Mapped[str] = mapped_column(String(30))
+    location: Mapped[str] = mapped_column(String(120))
+    account_tier: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20))
+    notes: Mapped[str] = mapped_column(Text)
 class AIProvider(Base):
     __tablename__ = "ai_providers"; id: Mapped[int] = pk(); name: Mapped[str] = mapped_column(String(40), unique=True)
     kind: Mapped[str] = mapped_column(String(20)); model: Mapped[str] = mapped_column(String(80))
@@ -53,6 +64,49 @@ class Message(Base):
     role: Mapped[str] = mapped_column(String(10))                                # user | assistant
     content: Mapped[str] = mapped_column(Text); input_tokens: Mapped[int] = mapped_column(Integer, default=0)
     output_tokens: Mapped[int] = mapped_column(Integer, default=0); created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+class OptimizationHistory(Base):
+    __tablename__ = "optimization_history"
+    id: Mapped[int] = pk()
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    department_id: Mapped[int | None] = mapped_column(ForeignKey("departments.id"), index=True, nullable=True)
+    conversation_id: Mapped[str | None] = mapped_column(ForeignKey("conversations.id"), nullable=True)
+    provider_id: Mapped[int | None] = mapped_column(ForeignKey("ai_providers.id"), nullable=True)
+    original_prompt: Mapped[str] = mapped_column(Text)
+    optimized_prompt: Mapped[str] = mapped_column(Text)
+    original_token_count: Mapped[int] = mapped_column(Integer, default=0)
+    optimized_token_count: Mapped[int] = mapped_column(Integer, default=0)
+    tokens_saved: Mapped[int] = mapped_column(Integer, default=0)
+    savings_percentage: Mapped[float] = mapped_column(Float, default=0)
+    count_accuracy: Mapped[str] = mapped_column(String(20), default="estimated")
+    optimization_method: Mapped[str] = mapped_column(String(30))
+    optimization_status: Mapped[str] = mapped_column(String(20))
+    model_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    validation_status: Mapped[str] = mapped_column(String(30))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now, index=True)
+class OptimizationModelUsage(Base):
+    __tablename__ = "optimization_model_usage"
+    id: Mapped[int] = pk()
+    history_id: Mapped[int] = mapped_column(ForeignKey("optimization_history.id"), index=True)
+    provider_name: Mapped[str] = mapped_column(String(40))
+    model_name: Mapped[str] = mapped_column(String(120))
+    operation: Mapped[str] = mapped_column(String(20))
+    input_tokens: Mapped[int] = mapped_column(Integer)
+    output_tokens: Mapped[int] = mapped_column(Integer)
+    accuracy: Mapped[str] = mapped_column(String(20))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+class OptimizationVerification(Base):
+    __tablename__ = "optimization_verifications"
+    id: Mapped[int] = pk()
+    history_id: Mapped[int] = mapped_column(ForeignKey("optimization_history.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    department_id: Mapped[int | None] = mapped_column(ForeignKey("departments.id"), nullable=True)
+    provider_id: Mapped[int | None] = mapped_column(ForeignKey("ai_providers.id"), nullable=True)
+    prompt_hash: Mapped[str] = mapped_column(String(64), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    model_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 class PolicyDecision(Base):
     __tablename__ = "policy_decisions"; id: Mapped[int] = pk()
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)

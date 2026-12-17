@@ -4,6 +4,7 @@ import csv, os, secrets, sys
 from app.auth import hash_pw
 from app.db import Base, SessionLocal, engine
 from app.models import *
+from app.client_data import dummy_client_profile
 DEPTS = ["HR", "Marketing", "Research", "Customer Support", "Accounting"]
 SLUG = {"HR": "hr", "Marketing": "marketing", "Research": "research", "Customer Support": "support", "Accounting": "accounting"}
 FIRST = "Aarav Diya Kabir Meera Rohan Sana Vikram Isha Arjun Nisha Dev Tara Neel Anya Kian Riya Yash Zoya Om Lata".split()
@@ -28,6 +29,13 @@ def run(reset=False, creds_path="seed_credentials.csv"):
         for i in range(1, 11):
             n += 1; mk(f"{s.upper()}-E{i:02d}", f"{FIRST[(n * 3) % 20]} {LAST[n % 10]}", f"{s}.emp{i:02d}@company.test", "employee", depts[d])
         for i in range(20): db.add(Client(department_id=depts[d].id, name=f"{ADJ[i]} {NOUN[d]} Ltd"))
+    db.flush()
+    depts_by_id = {dept.id: dept for dept in depts.values()}
+    for client in db.query(Client).all():
+        db.add(ClientProfile(
+            client_id=client.id,
+            **dummy_client_profile(client.id, depts_by_id[client.department_id].name),
+        ))
     db.add(GlobalPolicy(id=1, data={}))
     db.add(AIProvider(name="mock", kind="mock", model="mock-1", enabled=False, allowed_departments=[]))
     db.add(AIProvider(name="openai", kind="openai", model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"), enabled=bool(os.getenv("OPENAI_API_KEY")), allowed_departments=[]))

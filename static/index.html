@@ -11,6 +11,8 @@ th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--l);vertical
 .b{padding:1px 9px;border-radius:10px;font-size:12px;border:1px solid currentColor;font-weight:600}.ALLOW,.low{color:var(--ok)}.BLOCK,.high{color:var(--bad)}.REVIEW,.medium{color:var(--warn)}
 .u{background:var(--s);padding:6px 10px;border-radius:6px;margin-bottom:6px;white-space:pre-wrap}#login{max-width:340px;margin:12vh auto;padding:0 16px}#login input{width:100%;margin:6px 0}
 .bar{height:14px;background:var(--acc);border-radius:3px;min-width:2px}pre{white-space:pre-wrap;background:var(--s);padding:8px;border-radius:6px}
+.optimization-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.optimization-status{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:600}.optimization-stats{margin-top:5px}.spinner{width:15px;height:15px;border:2px solid var(--l);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.optimization-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.optimization-kpi{background:var(--s);padding:10px;border-radius:6px}.optimization-kpi b{display:block;font-size:19px}
 .analytics-grid{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:12px}.chart-box{min-height:330px;overflow:auto}.chart-svg{width:100%;height:320px}.chart-svg text{fill:var(--ink);font-size:11px}.chart-svg line{stroke:var(--l)}.chart-svg circle,.chart-svg rect{transition:opacity .15s}.chart-svg circle:hover,.chart-svg rect:hover{opacity:.72}
 @media(max-width:800px){.analytics-grid{grid-template-columns:1fr}}
 </style></head><body>
@@ -43,16 +45,87 @@ function signout(){sessionStorage.removeItem("tok");tok=null;$("#app").hidden=tr
 async function start(){try{ME=await api("/me")}catch(e){return}MGR=ME.roles.includes("manager");STAFF=MGR||ME.roles.includes("department_head");
  for(const u of await api("/users"))names[u.id]=u.full_name+" ("+u.employee_code+")";
  $("#login").hidden=true;$("#app").hidden=false;$("#who").textContent=`${ME.full_name} · ${ME.roles[0].replace("_"," ")}${ME.department?" · "+ME.department:""}`;
- const tabs=[["Chat",vChat],["Data Analytics",vData],["History",vHist],["Decisions",vDec]].concat(STAFF?[["Alerts",vAlerts],["Reviews",vRev],["Analytics",vAna],["Policy",vPol]]:[]).concat(MGR?[["Admin",vAdmin]]:[]);
+ const tabs=[["Chat",vChat],["Data Analytics",vData],["Clients",vClients],["Optimization",vOpt],["History",vHist],["Decisions",vDec]].concat(STAFF?[["Alerts",vAlerts],["Reviews",vRev],["Analytics",vAna],["Policy",vPol],["People & Clients",vAdmin]]:[]);
  $("#nav").innerHTML=tabs.map((t,i)=>`<button data-i="${i}">${t[0]}</button>`).join("");
  $("#nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#nav button").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","true");run(tabs[b.dataset.i][1])};
  $("#nav button").click()}
 async function run(f){$("#main").innerHTML='<p class="m">Loading…</p>';try{await f()}catch(e){$("#main").innerHTML=`<div class="c BLOCK">${esc(e.message)}</div>`}}
-async function vChat(){const cl=await api("/clients");conv=null;$("#main").innerHTML=`<div class="c"><h3 style="margin-top:0">Ask the company AI</h3><label class="m">Client (optional) </label><select id="cl"><option value="">No client</option>${cl.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
- <textarea id="pr" rows="4" placeholder="Type your work request…"></textarea><button id="sd">Send</button> <button id="nw">New conversation</button> <span class="m">Prompts are checked and logged by company policy.</span></div><div id="log"></div>`;
+async function vChat(){
+ const cl=await api("/clients");conv=null;
+ $("#main").innerHTML=`<div class="c"><h3 style="margin-top:0">Ask the company AI</h3><label class="m">Client (optional) </label><select id="cl"><option value="">No client</option>${cl.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
+ <textarea id="pr" rows="4" placeholder="Type your work request…"></textarea>
+ <div class="optimization-controls"><button id="op" disabled>Optimize</button><button id="sd" disabled>Send</button><button id="nw">New conversation</button><span class="m">Prompts must be verified before sending.</span></div>
+ <div id="opt-status" class="optimization-status" role="status" aria-live="polite">Enter a prompt to begin.</div><span id="opt-spinner" class="spinner" hidden></span>
+ <div id="opt-stats" class="m optimization-stats">Original tokens: 0 · Optimized tokens: 0 · Savings: 0% · Method: —</div>
+ <details id="opt-original-wrap" hidden><summary class="m">Original prompt</summary><pre id="opt-original"></pre></details>
+ <p class="m">Optimization verification is invalidated whenever you edit the prompt. All prompt versions are subject to company access controls.</p></div><div id="log"></div>`;
+ let generation=0,verificationToken=null,originalPrompt="",stats={original:0,optimized:0,saved:0,percentage:0,accuracy:"estimated",method:"—",optimizationUsage:null};
+ const status=$("#opt-status"),opt=$("#op"),submit=$("#sd"),area=$("#pr"),spinner=$("#opt-spinner");
+ function showStats(next){
+  stats={...stats,...next};
+  const usage=stats.optimizationUsage;
+  const usageText=usage?` · Optimizer API usage: ${usage.input_tokens} input + ${usage.output_tokens} output (${usage.accuracy})`:"";
+  $("#opt-stats").textContent=`Original tokens: ${stats.original} · Optimized tokens: ${stats.optimized} · Savings: ${Number(stats.percentage||0).toFixed(1)}% · Method: ${stats.method||"—"} · ${stats.accuracy||"estimated"} count${usageText}`;
+ }
+ function setStatus(message,kind="",loading=false){
+  status.textContent=message;
+  status.className="optimization-status "+kind;
+  spinner.hidden=!loading;
+ }
+ function edited(){
+  generation++;verificationToken=null;originalPrompt=area.value;
+  $("#opt-original-wrap").hidden=true;
+  submit.disabled=true;
+  if(!area.value.trim()){
+   opt.disabled=true;opt.textContent="Optimize";
+   showStats({original:0,optimized:0,saved:0,percentage:0,accuracy:"exact",method:"—",optimizationUsage:null});
+   $("#opt-original-wrap").hidden=true;setStatus("Enter a prompt to begin.");return;
+  }
+  opt.disabled=false;opt.textContent="Optimize";
+  showStats({original:0,optimized:0,saved:0,percentage:0,accuracy:"estimated",method:"—",optimizationUsage:null});
+  setStatus("Click Optimize to check and optimize this prompt.");
+ }
+ area.addEventListener("input",edited);
+ opt.onclick=async()=>{
+  const version=generation,prompt=area.value;
+  if(!prompt.trim())return;
+  verificationToken=null;opt.disabled=true;submit.disabled=true;opt.textContent="Optimizing…";setStatus("Optimizing your prompt…","",true);
+  try{
+   const result=await send("POST","/optimization/optimize",{prompt,method:"semantic"});
+   if(version!==generation||area.value!==prompt)return;
+   showStats({original:result.original_token_count,optimized:result.optimized_token_count,saved:result.tokens_saved,percentage:result.savings_percentage,accuracy:result.count_accuracy,method:result.optimization_method,optimizationUsage:result.optimization_usage});
+   if(result.status==="optimized"||result.status==="already_optimized"||result.status==="corrected"){
+    originalPrompt=result.original_prompt;area.value=result.optimized_prompt;verificationToken=result.verification_token;
+    $("#opt-original").textContent=originalPrompt;$("#opt-original-wrap").hidden=originalPrompt===result.optimized_prompt;
+    opt.disabled=true;opt.textContent="Optimize";submit.disabled=!verificationToken;
+    const status=result.status==="optimized"?"Optimized and verified":result.status==="corrected"?"Prompt corrected and verified · no token savings":"Already Optimized";
+    setStatus(status,"ALLOW");
+   }else{
+    verificationToken=null;opt.disabled=false;opt.textContent="Retry optimization";submit.disabled=true;setStatus(result.message||"Optimization was rejected; the original prompt remains unchanged.","BLOCK");
+   }
+  }catch(error){
+   if(version!==generation)return;
+   verificationToken=null;opt.disabled=false;opt.textContent="Retry optimization";submit.disabled=true;setStatus(`Optimization failed: ${error.message}`,"BLOCK");
+  }
+ };
+ submit.onclick=async()=>{
+  const prompt=area.value,token=verificationToken,original=originalPrompt;
+  if(!token||!prompt.trim())return;
+  submit.disabled=true;opt.disabled=true;area.disabled=true;$("#cl").disabled=true;setStatus("Sending verified prompt…","",true);
+  try{
+   const result=await send("POST","/ai/chat",{prompt,optimization_token:token,client_id:$("#cl").value?+$("#cl").value:null,conversation_id:conv});conv=result.conversation_id;
+   const saved=result.optimization;
+   const optimizationInfo=saved?`<p class="m">Prompt tokens: ${saved.original_token_count} → ${saved.optimized_token_count} · saved ${saved.tokens_saved} (${Number(saved.savings_percentage).toFixed(1)}%) · ${esc(saved.count_accuracy)} count · ${esc(saved.method)}</p>${saved.model_usage?`<p class="m">Optimizer calls (${esc(saved.model_usage.provider)} · ${esc(saved.model_usage.model)}): ${saved.model_usage.input_tokens} input + ${saved.model_usage.output_tokens} output tokens (${esc(saved.model_usage.accuracy)}), rewrite + verification.</p>`:""}`:"";
+   const usage=result.model_usage;
+   const usageInfo=usage?`<p class="m">${usage.accuracy==="reported"?"Provider-reported":"Estimated"} usage (${esc(usage.provider)} · ${esc(usage.model)}): ${usage.input_tokens} input + ${usage.output_tokens} output tokens for the full request, including system instructions and conversation history.</p>`:"";
+   $("#log").insertAdjacentHTML("afterbegin",`<div class="c"><div class="u">${esc(prompt)}</div>${original&&original!==prompt?`<details><summary class="m">Original prompt</summary><div class="u">${esc(original)}</div></details>`:""}${optimizationInfo}${usageInfo}${badge(result.decision)} <div class="answer">${markdown(result.response||result.message||"")}</div>${result.reasons.length?`<ul>${result.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<details><summary class="m">The 7 checks</summary>${result.checks.map(c=>`<div class="m">${c.result=="ok"?"✓":c.result=="review"?"?":"✗"} ${esc(c.check)} — ${esc(c.detail)}</div>`).join("")}</details></div>`);
+   area.value="";area.disabled=false;$("#cl").disabled=false;edited();setStatus("Prompt submitted. Enter another prompt to continue.");
+  }catch(error){
+   area.disabled=false;$("#cl").disabled=false;verificationToken=null;submit.disabled=true;opt.disabled=false;opt.textContent="Optimize";setStatus(`Send failed: ${error.message}. Reassess before retrying.`,"BLOCK");
+  }finally{spinner.hidden=true}
+ };
  $("#nw").onclick=()=>{conv=null;$("#log").innerHTML=""};
- $("#sd").onclick=async()=>{const p=$("#pr").value.trim();if(!p)return;$("#sd").disabled=true;try{const r=await send("POST","/ai/chat",{prompt:p,client_id:$("#cl").value?+$("#cl").value:null,conversation_id:conv});conv=r.conversation_id;
-  $("#log").insertAdjacentHTML("afterbegin",`<div class="c"><div class="u">${esc(p)}</div>${badge(r.decision)} <div class="answer">${markdown(r.response||r.message||"")}</div>${r.reasons.length?`<ul>${r.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<details><summary class="m">The 7 checks</summary>${r.checks.map(c=>`<div class="m">${c.result=="ok"?"✓":c.result=="review"?"?":"✗"} ${esc(c.check)} — ${esc(c.detail)}</div>`).join("")}</details></div>`);$("#pr").value=""}catch(e){alert(e.message)}$("#sd").disabled=false}}
+}
 function chartSvg(chart){
  const W=760,H=300,left=55,right=15,top=20,bottom=48;
  const colors=["#1f5f7a","#5cc08b","#a8741a","#b3362d","#7c63a7","#3b82a0"];
@@ -138,6 +211,35 @@ async function vData(){
  const download=async format=>{try{const b=body(),res=await fetch("/analytics/export/"+format,{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify(b)});if(!res.ok)throw new Error("Export failed");const blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=format==="csv"?"analytics-report.csv":"analytics-report.json";a.click();URL.revokeObjectURL(url)}catch(e){alert(e.message)}};
  $("#da-csv").onclick=()=>download("csv");$("#da-json-export").onclick=()=>download("json");
 }
+async function vClients(){
+ const [clients,depts]=await Promise.all([api("/clients"),api("/departments")]);
+ const deptNames=Object.fromEntries(depts.map(d=>[d.id,d.name]));
+ $("#main").innerHTML=`<div class="c"><b>Client directory</b><p class="m">Profiles are fictional demo data. Your department and role determine which clients you can view.</p></div>`+
+ table(clients,[["Client",c=>esc(c.name)],["Department",c=>esc(deptNames[c.department_id]||"")],["Industry",c=>esc(c.industry)],["Contact",c=>esc(c.contact_name)],["Email",c=>esc(c.contact_email)],["Phone",c=>esc(c.phone)],["Location",c=>esc(c.location)],["Tier",c=>esc(c.account_tier)],["Status",c=>esc(c.status)],["Notes",c=>esc(c.notes)]]);
+}
+async function vOpt(){
+ const [stats,history]=await Promise.all([api("/optimization/analytics"),api("/optimization/history")]);
+ const kpis=[
+  ["Optimized prompts",stats.total_prompts_optimized],
+  ["Tokens saved",stats.total_tokens_saved],
+  ["Average reduction",Number(stats.average_token_reduction_percentage).toFixed(1)+"%"],
+  ["Success rate",Number(stats.success_rate).toFixed(1)+"%"],
+  ["Already optimized",stats.already_optimized],
+  ["Corrections without savings",stats.prompt_corrections_without_savings],
+  ["Optimizer API tokens",stats.optimization_model_usage.total_tokens],
+  ["Failed / rejected",stats.failed_optimizations+stats.rejected_optimizations],
+ ];
+ const deptTable=(MGR||ME.roles.includes("department_head"))?table(stats.by_department,[["Department",d=>esc(d.department)],["Attempts",d=>d.attempts],["Tokens saved",d=>d.tokens_saved]]):"";
+ const employeeTable=table(stats.by_employee,[["Employee",e=>esc(e.name)+` <span class="m">${esc(e.employee_code)}</span>`],["Attempts",e=>e.attempts],["Tokens saved",e=>e.tokens_saved]]);
+ $("#main").innerHTML=`<div class="optimization-grid">${kpis.map(([label,value])=>`<div class="optimization-kpi"><span class="m">${label}</span><b>${esc(value)}</b></div>`).join("")}</div>
+ <p class="m">Optimizer API usage: ${stats.optimization_model_usage.input_tokens} input + ${stats.optimization_model_usage.output_tokens} output tokens (${esc(stats.optimization_model_usage.accuracy)}).</p>
+ <div class="c" style="margin-top:12px"><b>Most used method:</b> ${esc(stats.most_used_method||"—")} <span class="m">· ${stats.total_original_input_tokens} original tokens / ${stats.total_optimized_input_tokens} optimized tokens</span></div>
+ ${deptTable?`<h3>Department savings</h3>${deptTable}`:""}<h3>Employee savings</h3>${employeeTable}
+ <h3>Optimization history</h3><p class="m">Prompt content is shown only within your authorized user/department scope.</p>`+
+ table(history,[["Time",r=>T(r.created_at)],["Status",r=>esc(r.optimization_status)],["Method",r=>esc(r.optimization_method)],["Prompt tokens",r=>`${r.original_token_count} → ${r.optimized_token_count} (${esc(r.count_accuracy)})`],["Optimizer API tokens",r=>r.optimization_usage?`${r.optimization_usage.input_tokens} in + ${r.optimization_usage.output_tokens} out (${esc(r.optimization_usage.accuracy)})`:"—"],["Saved",r=>`${r.tokens_saved} (${Number(r.savings_percentage).toFixed(1)}%)`],
+ ["Original prompt",r=>`<details><summary>${esc(r.original_prompt.slice(0,80))}${r.original_prompt.length>80?"…":""}</summary><pre>${esc(r.original_prompt)}</pre></details>`],
+ ["Optimized prompt",r=>`<details><summary>${esc(r.optimized_prompt.slice(0,80))}${r.optimized_prompt.length>80?"…":""}</summary><pre>${esc(r.optimized_prompt)}</pre></details>`]]);
+}
 async function vHist(){const cl=await api("/clients");$("#main").innerHTML=`<div class="c">${STAFF?`<select id="fu"><option value="">All employees</option>${Object.entries(names).map(([i,n])=>`<option value="${i}">${esc(n)}</option>`).join("")}</select> `:""}<select id="fc"><option value="">All clients</option>${cl.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></div><div id="res"></div><div id="det"></div>`;
  const cn=Object.fromEntries(cl.map(c=>[c.id,c.name]));
  async function load(){const q=new URLSearchParams();if($("#fu")?.value)q.set("user_id",$("#fu").value);if($("#fc").value)q.set("client_id",$("#fc").value);const rows=await api("/conversations?"+q);
@@ -162,8 +264,39 @@ async function vPol(){const ds=await api("/departments");$("#main").innerHTML=(M
  if(MGR){$("#gp").value=JSON.stringify(await api("/admin/policy/global"),null,2);$("#sg").onclick=async()=>{try{await send("PUT","/admin/policy/global",JSON.parse($("#gp").value));alert("Saved")}catch(e){alert(e.message)}}}
  async function load(){const p=await api(`/departments/${$("#dp").value}/policy`);$("#dpt").value=JSON.stringify(p.department_settings,null,2);$("#eff").textContent=JSON.stringify(p.effective,null,2)}
  $("#dp").onchange=load;load();$("#sd2").onclick=async()=>{try{await send("PUT",`/departments/${$("#dp").value}/policy`,JSON.parse($("#dpt").value));alert("Saved");load()}catch(e){alert(e.message)}}}
-async function vAdmin(){const [us,au]=await Promise.all([api("/users"),api("/admin/audit")]);$("#main").innerHTML=`<h3>Users</h3>`+table(us,[["Code",u=>esc(u.employee_code)],["Name",u=>esc(u.full_name)],["Email",u=>esc(u.email)],["Role",u=>esc(u.roles.join(", "))],["Active",u=>u.is_active?"yes":"no"],
-  ["",u=>`<button data-t="${u.id}" data-v="${u.is_active?0:1}">${u.is_active?"Disable":"Enable"}</button> <button data-u="${u.id}">Unlock</button>`]])+`<h3>Audit log</h3>`+table(au,[["Time",a=>T(a.created_at)],["Who",a=>a.actor_id?nm(a.actor_id):"—"],["Action",a=>esc(a.action)],["Target",a=>esc(a.target)]]);
- $("#main").onclick=async e=>{const t=e.target.closest("[data-t]"),u=e.target.closest("[data-u]");if(!t&&!u)return;try{await send("PATCH","/admin/users/"+(t||u).dataset[t?"t":"u"],t?{is_active:t.dataset.v=="1"}:{unlock:true})}catch(x){alert(x.message)}run(vAdmin)}}
+async function vAdmin(){
+ const [us,cl,ds]=await Promise.all([api("/users"),api("/clients"),api("/departments")]);
+ const deptOptions=ds.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join("");
+ $("#main").innerHTML=`<div class="c"><h3 style="margin-top:0">Add employee</h3>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">
+ <input id="nu-code" placeholder="Employee code">
+ <input id="nu-name" placeholder="Full name">
+ <input id="nu-email" type="email" placeholder="Email">
+ <input id="nu-pass" type="password" minlength="10" placeholder="Password (10+ chars)">
+ ${MGR?`<select id="nu-role"><option value="employee">Employee</option><option value="department_head">Department Head</option><option value="manager">Manager</option></select><select id="nu-dept">${deptOptions}</select>`:`<input value="Employee" disabled>`}
+ </div><button id="nu-add" style="margin-top:8px">Add employee</button></div>
+ <h3>Employees</h3>`+table(us,[["Code",u=>esc(u.employee_code)],["Name",u=>esc(u.full_name)],["Email",u=>esc(u.email)],["Role",u=>esc(u.roles.join(", "))],["Active",u=>u.is_active?"yes":"no"],
+ ["",u=>`<button data-e-toggle="${u.id}" data-value="${u.is_active?0:1}">${u.is_active?"Disable":"Enable"}</button> <button data-e-unlock="${u.id}">Unlock</button> ${u.is_active?`<button data-e-remove="${u.id}">Remove</button>`:""}`]])+
+ `<div class="c"><h3 style="margin-top:0">Add client</h3><div style="display:grid;grid-template-columns:minmax(180px,1fr) ${MGR?"minmax(180px,1fr)":""};gap:8px"><input id="nc-name" placeholder="Client name">${MGR?`<select id="nc-dept">${deptOptions}</select>`:""}</div><button id="nc-add" style="margin-top:8px">Add client</button></div>
+ <h3>Clients</h3>`+table(cl,[["Name",c=>esc(c.name)],["Department",c=>esc(ds.find(d=>d.id===c.department_id)?.name||c.department_id)],["",c=>`<button data-c-remove="${c.id}">Remove</button>`]])+
+ (MGR?`<h3>Audit log</h3><div id="audit"></div>`:"");
+ $("#nu-add").onclick=async()=>{
+  try{await send("POST","/admin/users",{full_name:$("#nu-name").value.trim(),email:$("#nu-email").value.trim(),password:$("#nu-pass").value,employee_code:$("#nu-code").value.trim(),role:MGR?$("#nu-role").value:"employee",department_id:MGR?+$("#nu-dept").value:null});run(vAdmin)}catch(e){alert(e.message)}
+ };
+ $("#nc-add").onclick=async()=>{
+  try{await send("POST","/admin/clients",{name:$("#nc-name").value.trim(),department_id:MGR?+$("#nc-dept").value:null});run(vAdmin)}catch(e){alert(e.message)}
+ };
+ $("#main").onclick=async e=>{
+  const toggle=e.target.closest("[data-e-toggle]"),unlock=e.target.closest("[data-e-unlock]"),removeUser=e.target.closest("[data-e-remove]"),removeClient=e.target.closest("[data-c-remove]");
+  try{
+   if(toggle)await send("PATCH","/admin/users/"+toggle.dataset.eToggle,{is_active:toggle.dataset.value==="1"});
+   if(unlock)await send("PATCH","/admin/users/"+unlock.dataset.eUnlock,{unlock:true});
+   if(removeUser&&confirm("Remove this employee account?"))await api("/admin/users/"+removeUser.dataset.eRemove,{method:"DELETE"});
+   if(removeClient&&confirm("Remove this client?"))await api("/admin/clients/"+removeClient.dataset.cRemove,{method:"DELETE"});
+  }catch(x){alert(x.message)}
+  if(toggle||unlock||removeUser||removeClient)run(vAdmin);
+ };
+ if(MGR){const au=await api("/admin/audit");$("#audit").innerHTML=table(au,[["Time",a=>T(a.created_at)],["Who",a=>a.actor_id?nm(a.actor_id):"—"],["Action",a=>esc(a.action)],["Target",a=>esc(a.target)]])}
+}
 if(tok)start();
 </script></body></html>

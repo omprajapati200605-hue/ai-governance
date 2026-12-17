@@ -15,8 +15,40 @@ except Exception:
         return max(1, (len(t) + 3) // 4)
 
 
-def complete(kind: str, model: str, system: str, history: list[dict]):
-    """Returns (response text, input tokens, output tokens)."""
+def count_gemini_tokens(model: str, text: str) -> int:
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY is missing.")
+    if not text:
+        return 0
+
+    response = httpx.post(
+        f"https://generativelanguage.googleapis.com/v1beta/models/{model}:countTokens",
+        timeout=30,
+        headers={
+            "x-goog-api-key": api_key,
+            "Content-Type": "application/json",
+        },
+        json={"contents": [{"parts": [{"text": text}]}]},
+    )
+    if response.status_code >= 400:
+        try:
+            error = response.json().get("error", {})
+            message = error.get("message", response.text)
+            code = error.get("code", response.status_code)
+        except ValueError:
+            message = response.text
+            code = response.status_code
+        raise RuntimeError(f"Gemini countTokens API error {code}: {message}")
+
+    total_tokens = response.json().get("totalTokens")
+    if not isinstance(total_tokens, int):
+        raise RuntimeError("Gemini countTokens returned no totalTokens value.")
+    return total_tokens
+
+
+def complete_with_usage(kind: str, model: str, system: str, history: list[dict]) -> tuple[str, int, int, str]:
+    """Return response, input/output token counts, and whether counts were reported by the model."""
 
     if kind == "mock":
         last = history[-1]["content"]
@@ -25,7 +57,8 @@ def complete(kind: str, model: str, system: str, history: list[dict]):
             out,
             sum(count_tokens(m["content"]) for m in history)
             + count_tokens(system),
-            count_tokens(out)
+            count_tokens(out),
+            "estimated",
         )
 
     if kind == "gemini":
@@ -103,11 +136,19 @@ def complete(kind: str, model: str, system: str, history: list[dict]):
             raise RuntimeError("Gemini returned an empty text response.")
 
         usage = data.get("usageMetadata", {})
+        input_tokens = usage.get("promptTokenCount")
+        output_tokens = usage.get("candidatesTokenCount")
+        usage_accuracy = "reported"
+        if not isinstance(input_tokens, int) or not isinstance(output_tokens, int):
+            input_tokens = sum(count_tokens(m["content"]) for m in history) + count_tokens(system)
+            output_tokens = count_tokens(output)
+            usage_accuracy = "estimated"
 
         return (
             output,
-            usage.get("promptTokenCount", count_tokens(system)),
-            usage.get("candidatesTokenCount", count_tokens(output))
+            input_tokens,
+            output_tokens,
+            usage_accuracy,
         )
 
     if kind == "openai":
@@ -132,7 +173,8 @@ def complete(kind: str, model: str, system: str, history: list[dict]):
         return (
             j["choices"][0]["message"]["content"],
             j["usage"]["prompt_tokens"],
-            j["usage"]["completion_tokens"]
+            j["usage"]["completion_tokens"],
+            "reported",
         )
 
     if kind == "anthropic":
@@ -161,7 +203,14 @@ def complete(kind: str, model: str, system: str, history: list[dict]):
         return (
             "".join(b.get("text", "") for b in j["content"]),
             j["usage"]["input_tokens"],
-            j["usage"]["output_tokens"]
+            j["usage"]["output_tokens"],
+            "reported",
         )
 
     raise ValueError(f"Unknown provider kind: {kind}")
+
+
+def complete(kind: str, model: str, system: str, history: list[dict]) -> tuple[str, int, int]:
+    """Returns the response text and token counts, preserving the original API."""
+    text, input_tokens, output_tokens, _ = complete_with_usage(kind, model, system, history)
+    return text, input_tokens, output_tokens
