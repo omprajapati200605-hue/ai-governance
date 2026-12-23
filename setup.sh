@@ -18,6 +18,7 @@ echo "== 3/5 Python packages =="
 python3 -m venv venv && . venv/bin/activate && pip install -q -r requirements.txt
 echo "== 4/5 Creating the company, 56 users and 100 clients =="
 set -a; . ./.env; set +a
+alembic upgrade head
 python seed.py
 echo "== 5/5 Done. Start the platform with:  ./run.sh   then open http://127.0.0.1:8000 =="
 echo "Logins are in seed_credentials.csv (first run only). manager@company.test is the Company Manager."

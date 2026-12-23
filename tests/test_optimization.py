@@ -3,6 +3,7 @@ import sys
 import types
 from datetime import timedelta
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -16,6 +17,34 @@ from app.optimization.tokenizer import count_tokens
 from app.optimization.validation import validate_optimization
 from app.optimization.verification import consume_verification
 from app import providers
+
+
+def test_nvidia_nim_provider_kind_uses_compatible_endpoint(monkeypatch):
+    monkeypatch.setenv("NVIDIA_NIM_API_KEY", "test-nvidia-key")
+    requests = []
+
+    def fake_post(url, **kwargs):
+        requests.append((url, kwargs))
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": "NIM response"}}],
+                "usage": {"prompt_tokens": 8, "completion_tokens": 3},
+            },
+        )
+
+    monkeypatch.setattr(providers.httpx, "post", fake_post)
+    result = providers.complete_with_usage(
+        "nvidia_nim",
+        "nvidia/test-model",
+        "You are helpful.",
+        [{"role": "user", "content": "Say hello."}],
+    )
+
+    assert result == ("NIM response", 8, 3, "reported")
+    assert requests[0][0] == "https://integrate.api.nvidia.com/v1/chat/completions"
+    assert requests[0][1]["headers"]["Authorization"] == "Bearer test-nvidia-key"
+    assert requests[0][1]["json"]["model"] == "nvidia/test-model"
 
 
 @pytest.fixture(scope="module")
@@ -164,6 +193,84 @@ def test_validation_rejects_changed_numbers_and_negation():
     )
     assert not valid
     assert "numeric values or dates" in reason
+
+
+def test_validation_accepts_equivalent_exclude_restriction():
+    valid, reason = validate_optimization(
+        "Do not include code.",
+        "Exclude code.",
+    )
+
+    assert valid
+    assert reason == "Protected content and restriction checks passed."
+
+
+def test_validation_rejects_removed_conditions():
+    valid, reason = validate_optimization(
+        "Only include results if verified.",
+        "Include results.",
+    )
+
+    assert not valid
+    assert "restrictions or conditions" in reason
+
+
+def test_semantic_acronym_rejection_keeps_original_verified_and_sendable(
+    optimization_env, monkeypatch
+):
+    client, login = optimization_env
+    headers = login("manager@company.test")
+    db = SessionLocal()
+    provider = db.scalar(select(AIProvider).where(AIProvider.name == "mock"))
+    provider.enabled = True
+    db.commit()
+    db.close()
+
+    rewrite_systems = []
+
+    def fake_completion(kind, model, system, history):
+        if "strict semantic-equivalence verifier" in system:
+            response = '{"equivalent": true, "reason": "Same intent."}'
+        else:
+            rewrite_systems.append(system)
+            response = "Summarize the logs."
+        return response, 10, 4, "reported"
+
+    monkeypatch.setattr(providers, "complete_with_usage", fake_completion)
+    prompt = "Prepare a PDF summary of the API and SQL logs."
+
+    try:
+        optimized = client.post(
+            "/optimization/optimize",
+            json={"prompt": prompt, "method": "semantic", "provider": "mock"},
+            headers=headers,
+        )
+        assert optimized.status_code == 200, optimized.text
+        result = optimized.json()
+        assert result["status"] == "already_optimized"
+        assert result["optimized_prompt"] == prompt
+        assert result["verification_token"]
+        assert "technical acronyms" in result["message"]
+        assert "verified for sending" in result["message"]
+        assert "Preserve every technical acronym exactly as written" in rewrite_systems[0]
+
+        sent = client.post(
+            "/ai/chat",
+            json={
+                "prompt": prompt,
+                "provider": "mock",
+                "optimization_token": result["verification_token"],
+            },
+            headers=headers,
+        )
+        assert sent.status_code == 200, sent.text
+        assert sent.json()["decision"] == "ALLOW"
+    finally:
+        db = SessionLocal()
+        provider = db.scalar(select(AIProvider).where(AIProvider.name == "mock"))
+        provider.enabled = False
+        db.commit()
+        db.close()
 
 
 def test_semantic_method_requires_configured_provider():

@@ -5,6 +5,7 @@ from app.auth import hash_pw
 from app.db import Base, SessionLocal, engine
 from app.models import *
 from app.client_data import dummy_client_profile
+from app.provider_catalog import ensure_provider_catalog
 DEPTS = ["HR", "Marketing", "Research", "Customer Support", "Accounting"]
 SLUG = {"HR": "hr", "Marketing": "marketing", "Research": "research", "Customer Support": "support", "Accounting": "accounting"}
 FIRST = "Aarav Diya Kabir Meera Rohan Sana Vikram Isha Arjun Nisha Dev Tara Neel Anya Kian Riya Yash Zoya Om Lata".split()
@@ -15,7 +16,11 @@ NOUN = {"HR": "Staffing", "Marketing": "Media", "Research": "Labs", "Customer Su
 def run(reset=False, creds_path="seed_credentials.csv"):
     if reset: Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine); db = SessionLocal()
-    if db.query(Company).count(): print("Already seeded. Use --reset to rebuild."); return None
+    if db.query(Company).count():
+        ensure_provider_catalog(db)
+        db.commit()
+        print("Already seeded. Added any missing AI providers.")
+        return None
     co = Company(name="Example Company Ltd"); db.add(co); db.flush()
     roles = {n: Role(name=n) for n in ("manager", "department_head", "employee")}; db.add_all(roles.values())
     depts = {n: Department(company_id=co.id, name=n) for n in DEPTS}; db.add_all(depts.values()); db.flush()
@@ -38,9 +43,7 @@ def run(reset=False, creds_path="seed_credentials.csv"):
         ))
     db.add(GlobalPolicy(id=1, data={}))
     db.add(AIProvider(name="mock", kind="mock", model="mock-1", enabled=False, allowed_departments=[]))
-    db.add(AIProvider(name="openai", kind="openai", model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"), enabled=bool(os.getenv("OPENAI_API_KEY")), allowed_departments=[]))
-    db.add(AIProvider(name="anthropic", kind="anthropic", model=os.getenv("ANTHROPIC_MODEL", "claude-sonnet-5-5"), enabled=bool(os.getenv("ANTHROPIC_API_KEY")), allowed_departments=[]))
-    db.add(AIProvider(name="gemini", kind="gemini", model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"), enabled=bool(os.getenv("GEMINI_API_KEY")), allowed_departments=[]))
+    ensure_provider_catalog(db)
     db.commit()
     with open(creds_path, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["email", "password", "role", "department"]); w.writeheader(); w.writerows(creds)

@@ -1,26 +1,252 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Governance</title>
 <style>
-:root{--bg:#f5f6f4;--p:#fff;--ink:#1c2321;--m:#65716b;--l:#dde3df;--acc:#1f5f7a;--ok:#1f7a4d;--bad:#b3362d;--warn:#a8741a;--s:#eef2f0}
-@media(prefers-color-scheme:dark){:root{--bg:#131817;--p:#1b2220;--ink:#e5ebe7;--m:#92a09a;--l:#2b3531;--acc:#7cb7d6;--ok:#5cc08b;--bad:#ef7d72;--warn:#e0b25a;--s:#222b28}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}
-header{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:10px 22px;background:var(--p);border-bottom:1px solid var(--l)}header b{font-size:17px}nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
-button,select,input,textarea{font:inherit;color:inherit;background:var(--s);border:1px solid var(--l);border-radius:6px;padding:6px 11px}button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-nav button[aria-current=true]{background:var(--ink);color:var(--bg)}main{max-width:1150px;margin:0 auto;padding:18px 22px}textarea{width:100%;margin:8px 0}
-.c{background:var(--p);border:1px solid var(--l);border-radius:8px;padding:12px 16px;margin-bottom:12px}.w{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--p);border:1px solid var(--l)}
-th,td{text-align:left;padding:7px 11px;border-bottom:1px solid var(--l);vertical-align:top}th{color:var(--m);font-size:13px}.m{color:var(--m);font-size:13px}
-.b{padding:1px 9px;border-radius:10px;font-size:12px;border:1px solid currentColor;font-weight:600}.ALLOW,.low{color:var(--ok)}.BLOCK,.high{color:var(--bad)}.REVIEW,.medium{color:var(--warn)}
-.u{background:var(--s);padding:6px 10px;border-radius:6px;margin-bottom:6px;white-space:pre-wrap}#login{max-width:340px;margin:12vh auto;padding:0 16px}#login input{width:100%;margin:6px 0}
-.bar{height:14px;background:var(--acc);border-radius:3px;min-width:2px}pre{white-space:pre-wrap;background:var(--s);padding:8px;border-radius:6px}
+:root{color-scheme:dark;--bg:#0B0F14;--sidebar:#111820;--p:#161E27;--ink:#F1F5F9;--m:#94A3B8;--l:#273442;--acc:#6366F1;--secondary:#8B5CF6;--ok:#10B981;--bad:#EF4444;--warn:#F59E0B;--s:#111820;--surface-hover:#1D2834;--focus:#A5B4FC}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Geist,"Segoe UI",system-ui,sans-serif}
+#app[hidden],#login[hidden],[hidden]{display:none!important}
+.app-shell{min-height:100vh;display:grid;grid-template-columns:264px minmax(0,1fr)}
+.app-shell.sidebar-collapsed{grid-template-columns:76px minmax(0,1fr)}
+.sidebar{position:sticky;top:0;z-index:20;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:20px;padding:18px 12px;background:var(--sidebar);border-right:1px solid var(--l)}
+.sidebar-brand{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px}
+.brand-link{display:flex;align-items:center;gap:10px;min-width:0;color:var(--ink);font-weight:700;font-size:15px;letter-spacing:-.02em}
+.brand-mark{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:rgba(99,102,241,.18);color:#A5B4FC}
+.brand-mark svg{width:19px;height:19px}
+.icon-button{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;padding:0;border:1px solid transparent;background:transparent;color:var(--m);border-radius:8px}
+.icon-button:hover{background:var(--surface-hover);color:var(--ink)}
+.icon-button svg,.nav-icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav#nav{display:flex;flex:1;flex-direction:column;gap:18px;overflow:auto;padding:0 2px}
+.nav-section{display:grid;gap:3px}
+.nav-section-title{padding:0 10px 5px;color:#718096;font-size:10px;font-weight:700;letter-spacing:.11em}
+.nav-item{position:relative;display:flex;align-items:center;gap:11px;width:100%;min-height:38px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#A8B4C3;text-align:left;font-size:13px;font-weight:500;transition:background .16s ease,color .16s ease}
+.nav-item:hover{background:#1A2430;color:var(--ink)}
+.nav-item[aria-current=true]{background:rgba(99,102,241,.14);color:#C7D2FE}
+.nav-item[aria-current=true]::before{position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--acc);content:""}
+.nav-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-content{min-width:0}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 28px;background:rgba(11,15,20,.88);border-bottom:1px solid var(--l);backdrop-filter:blur(14px)}
+.topbar-title{display:grid;gap:0;line-height:1.3}
+.topbar-title span{color:var(--m);font-size:11px}
+.topbar-title strong{font-size:14px;font-weight:600}
+.mobile-menu-toggle{display:none}
+.profile-strip{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 2px 2px;border-top:1px solid var(--l)}
+.profile-avatar{display:grid;place-items:center;width:34px;height:34px;border:1px solid #3B4269;border-radius:50%;background:#242746;color:#C7D2FE;font-size:12px;font-weight:700}
+.profile-copy{min-width:0}
+.profile-name,.profile-role,.profile-dept{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-name{font-size:12px;font-weight:600}
+.profile-role,.profile-dept{color:var(--m);font-size:10px;text-transform:capitalize}
+.signout-button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:34px;width:auto;height:34px;padding:0 8px;border:1px solid transparent;background:transparent;color:var(--m);border-radius:8px;white-space:nowrap}
+.signout-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.signout-label{font-size:11px}
+.signout-button:hover{background:var(--surface-hover);color:var(--ink)}
+.sidebar-collapsed .sidebar-brand{justify-content:center;flex-wrap:wrap}
+.sidebar-collapsed .brand-name,.sidebar-collapsed .nav-section-title,.sidebar-collapsed .nav-label,.sidebar-collapsed .profile-copy,.sidebar-collapsed .signout-label{display:none}
+.sidebar-collapsed .nav-item{justify-content:center;padding:9px}
+.sidebar-collapsed .nav-item[aria-current=true]::before{left:-12px}
+.sidebar-collapsed .profile-strip{grid-template-columns:1fr;justify-items:center}
+main{width:100%;max-width:1500px;margin:0 auto;padding:26px 30px 40px}
+button,select,input,textarea{font:inherit;color:var(--ink);background:#10171F;border:1px solid var(--l);border-radius:8px;padding:8px 11px}
+button{cursor:pointer;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .16s ease}
+button:not(:disabled):hover{border-color:#46566A}
+button:disabled{cursor:not-allowed;opacity:.5}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+input[type=checkbox]{width:16px;height:16px;padding:0;accent-color:var(--acc);vertical-align:middle}
+select{max-width:100%}textarea{width:100%;margin:8px 0;resize:vertical}
+a{color:#A5B4FC}
+.c{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:16px 18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.w{overflow-x:auto;border:1px solid var(--l);border-radius:10px}
+table{width:100%;border-collapse:collapse;background:var(--p)}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--l);vertical-align:top}th{color:var(--m);font-size:12px;font-weight:600;white-space:nowrap}td{font-size:13px}
+tr:last-child td{border-bottom:0}
+.m{color:var(--m);font-size:13px}
+.b{display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;font-size:11px;border:1px solid currentColor;font-weight:600}
+.ALLOW,.low{color:var(--ok)}.BLOCK,.high{color:var(--bad)}.REVIEW,.medium{color:var(--warn)}
+.u{background:var(--s);padding:8px 11px;border:1px solid var(--l);border-radius:8px;margin-bottom:8px;white-space:pre-wrap}
+#login{max-width:390px;margin:12vh auto;padding:0 16px}
+#login input{width:100%;margin:6px 0}
+#login .c{padding:24px}
+.bar{height:14px;background:var(--acc);border-radius:4px;min-width:2px}
+pre{overflow:auto;white-space:pre-wrap;background:var(--s);padding:10px;border:1px solid var(--l);border-radius:8px}
+.answer{line-height:1.7}
 .optimization-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.optimization-status{display:flex;align-items:center;gap:8px;margin-top:8px;font-weight:600}.optimization-stats{margin-top:5px}.spinner{width:15px;height:15px;border:2px solid var(--l);border-top-color:var(--acc);border-radius:50%;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-.optimization-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.optimization-kpi{background:var(--s);padding:10px;border-radius:6px}.optimization-kpi b{display:block;font-size:19px}
-.analytics-grid{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:12px}.chart-box{min-height:330px;overflow:auto}.chart-svg{width:100%;height:320px}.chart-svg text{fill:var(--ink);font-size:11px}.chart-svg line{stroke:var(--l)}.chart-svg circle,.chart-svg rect{transition:opacity .15s}.chart-svg circle:hover,.chart-svg rect:hover{opacity:.72}
-@media(max-width:800px){.analytics-grid{grid-template-columns:1fr}}
+.optimization-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.optimization-kpi{background:var(--s);padding:12px;border:1px solid var(--l);border-radius:10px}.optimization-kpi b{display:block;font-size:19px}
+.analytics-grid{display:grid;grid-template-columns:minmax(220px,320px) minmax(0,1fr);gap:14px}.chart-box{min-height:330px;overflow:auto}.chart-svg{width:100%;height:320px}.chart-svg text{fill:var(--ink);font-size:11px}.chart-svg line{stroke:var(--l)}.chart-svg circle,.chart-svg rect{transition:opacity .15s}.chart-svg circle:hover,.chart-svg rect:hover{opacity:.72}
+.dashboard-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:2px 0 18px}
+.dashboard-heading h1{margin:0;font-size:25px;letter-spacing:-.03em}
+.dashboard-heading p{margin:4px 0 0;color:var(--m);font-size:13px}
+.dashboard-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.dashboard-kpi{min-width:0;padding:14px 15px;background:var(--p);border:1px solid var(--l);border-radius:11px}
+.dashboard-kpi span{display:block;color:var(--m);font-size:11px;font-weight:600}
+.dashboard-kpi strong{display:block;margin-top:5px;font-size:23px;line-height:1.2;letter-spacing:-.02em}
+.dashboard-layout{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.dashboard-card{grid-column:span 6;min-width:0;padding:17px;background:var(--p);border:1px solid var(--l);border-radius:12px}
+.dashboard-card.wide{grid-column:span 8}
+.dashboard-card.narrow{grid-column:span 4}
+.dashboard-card h2{margin:0;font-size:14px;font-weight:650}
+.dashboard-card-subtitle{margin:4px 0 15px;color:var(--m);font-size:11px}
+.dashboard-trends{display:grid;gap:11px}
+.dashboard-trend-row{display:grid;grid-template-columns:45px minmax(0,1fr) 30px;align-items:center;gap:9px;color:var(--m);font-size:11px}
+.dashboard-trend-row b{color:var(--ink);font-size:11px;text-align:right}
+.dashboard-trend-track{display:flex;height:9px;overflow:hidden;border-radius:99px;background:#202B36}
+.dashboard-trend-track span{height:100%;min-width:0}
+.dashboard-segment-allow{background:var(--ok)}.dashboard-segment-block{background:var(--bad)}.dashboard-segment-review{background:var(--warn)}
+.dashboard-legend{display:flex;flex-wrap:wrap;gap:13px;margin-top:14px;color:var(--m);font-size:10px}
+.dashboard-legend span{display:inline-flex;align-items:center;gap:5px}
+.dashboard-legend i{width:8px;height:8px;border-radius:50%}
+.dashboard-usage-list{display:grid;gap:13px}
+.dashboard-usage-row{display:grid;grid-template-columns:minmax(90px,130px) minmax(0,1fr) 42px;align-items:center;gap:9px;font-size:11px}
+.dashboard-usage-label{overflow:hidden;color:var(--ink);text-overflow:ellipsis;white-space:nowrap}
+.dashboard-usage-track{height:8px;overflow:hidden;border-radius:99px;background:#202B36}
+.dashboard-usage-track span{display:block;height:100%;border-radius:inherit;background:var(--acc)}
+.dashboard-usage-value{color:var(--m);text-align:right}
+.dashboard-security{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.dashboard-risk{padding:10px;background:var(--s);border:1px solid var(--l);border-radius:9px}
+.dashboard-risk span{display:block;color:var(--m);font-size:10px;text-transform:capitalize}
+.dashboard-risk strong{display:block;margin-top:4px;font-size:19px}
+.dashboard-feed{display:grid;gap:0}
+.dashboard-feed-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--l)}
+.dashboard-feed-item:first-child{border-top:0}
+.dashboard-feed-main{min-width:0}
+.dashboard-feed-title{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:11px}
+.dashboard-feed-prompt{margin-top:4px;overflow:hidden;color:var(--m);font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.dashboard-feed-time{color:var(--m);font-size:10px;white-space:nowrap}
+.dashboard-empty{padding:16px 0;color:var(--m);font-size:12px}
+.dashboard-provider-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--l);font-size:11px}
+.dashboard-provider-row:first-child{border-top:0}
+.dashboard-provider-row span:last-child{color:var(--m);font-variant-numeric:tabular-nums}
+.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:2px 0 18px}
+.page-heading h1{margin:0;font-size:25px;letter-spacing:-.03em}
+.page-heading p{margin:4px 0 0;color:var(--m);font-size:13px}
+.chat-layout{display:grid;grid-template-columns:270px minmax(0,1fr);align-items:start;gap:14px}
+.chat-history-panel{position:sticky;top:82px;display:flex;flex-direction:column;max-height:calc(100vh - 106px);padding:13px;background:var(--p);border:1px solid var(--l);border-radius:12px}
+.chat-history-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:13px;font-weight:650}
+.chat-history-header button{padding:6px 9px;font-size:11px}
+.chat-history-list{display:grid;gap:5px;overflow:auto;min-height:64px}
+.chat-history-item{display:grid;gap:3px;width:100%;padding:9px 10px;border-color:transparent;background:transparent;text-align:left}
+.chat-history-item strong{overflow:hidden;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.chat-history-item span{color:var(--m);font-size:10px}
+.chat-history-item[aria-current=true]{border-color:#3D4179;background:rgba(99,102,241,.13)}
+.chat-history-empty{padding:10px 4px;color:var(--m);font-size:11px}
+.chat-workspace{display:grid;gap:12px;min-width:0}
+.chat-composer{margin:0}
+.chat-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chat-toolbar label,.data-field label{display:grid;gap:5px;color:var(--m);font-size:11px;font-weight:600}
+.chat-toolbar select,.data-field select{width:100%}
+.chat-option-row{display:flex;flex-wrap:wrap;gap:8px 18px;margin:11px 0;color:var(--m);font-size:11px}
+.chat-option-row label{display:inline-flex;align-items:center;gap:6px}
+.chat-composer textarea{min-height:112px;margin:8px 0 4px}
+.chat-log{display:grid;gap:10px;min-width:0}
+.chat-message{min-width:0;padding:14px 15px;background:var(--p);border:1px solid var(--l);border-radius:12px}
+.chat-message.user{max-width:88%;margin-left:auto;background:#1B2233;border-color:#343B5B}
+.chat-message.assistant{margin-right:auto}
+.chat-message-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;color:var(--m);font-size:10px}
+.chat-message-meta button{padding:4px 8px;font-size:10px}
+.chat-message-body{overflow-wrap:anywhere;font-size:13px;line-height:1.7}
+.chat-message-body .answer{overflow-wrap:anywhere}
+.chat-message-body pre{max-width:100%}
+.chat-empty-state{padding:30px 16px;color:var(--m);text-align:center;font-size:12px}
+.chat-status-row{display:flex;align-items:center;gap:8px;min-height:22px}
+.data-layout{display:grid;grid-template-columns:280px minmax(0,1fr);align-items:start;gap:14px}
+.data-controls,.data-results{min-width:0}
+.data-controls{position:sticky;top:82px}
+.data-controls h2,.data-section h2{margin:0 0 10px;font-size:14px}
+.data-field{display:grid;gap:6px;margin:12px 0}
+.data-field input[type=file]{width:100%;font-size:11px}
+.data-field textarea{min-height:130px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px}
+.data-control-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.data-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.data-actions button{font-size:11px}
+.data-results{display:grid;gap:12px}
+.data-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px}
+.data-summary-card{padding:12px;background:var(--s);border:1px solid var(--l);border-radius:9px}
+.data-summary-card span{display:block;color:var(--m);font-size:10px}
+.data-summary-card strong{display:block;margin-top:4px;font-size:18px}
+.data-section{min-width:0;padding:15px;background:var(--p);border:1px solid var(--l);border-radius:12px}
+.data-section-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.data-section-header input{max-width:260px;padding:6px 9px;font-size:11px}
+.data-preview-table{max-height:270px;overflow:auto}
+.data-preview-table table{min-width:520px}
+.data-preview-table td{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.data-output{min-width:0}
+.data-chart-container{min-height:260px;overflow:auto}
+.data-chart-container .chart-svg{height:290px}
+.chart-legend{display:flex;flex-wrap:wrap;gap:8px 14px;padding-top:10px;color:var(--m);font-size:10px}
+.chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.chart-legend i{width:9px;height:9px;border-radius:3px}
+.optimization-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:20px}
+.optimization-input,.optimization-output{min-width:0;padding:16px;background:var(--p);border:1px solid var(--l);border-radius:12px}
+.optimization-input h2,.optimization-output h2{margin:0 0 6px;font-size:14px}
+.optimization-input textarea,.optimization-output textarea{min-height:170px;margin:8px 0}
+.optimization-input select{width:100%;margin:8px 0}
+.optimization-output textarea{font-family:inherit}
+.optimization-output textarea:disabled{opacity:.75}
+.optimization-output-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.optimization-output-meta span{padding:4px 8px;background:var(--s);border:1px solid var(--l);border-radius:999px;color:var(--m);font-size:10px}
+.optimization-verify{margin:10px 0;color:var(--m);font-size:12px}
+.optimization-verify.ALLOW{color:var(--ok)}.optimization-verify.BLOCK{color:var(--bad)}
+.optimization-workspace-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.optimization-analytics-heading{margin-top:24px}
+.sidebar-backdrop{display:none}
+@media(max-width:900px){
+ .app-shell,.app-shell.sidebar-collapsed{display:block}
+ .sidebar{position:fixed;left:0;top:0;width:264px;transform:translateX(-105%);transition:transform .2s ease;box-shadow:18px 0 48px rgba(0,0,0,.3)}
+ .app-shell.nav-open .sidebar{transform:translateX(0)}
+ .sidebar-collapsed .brand-name,.sidebar-collapsed .nav-section-title,.sidebar-collapsed .nav-label,.sidebar-collapsed .profile-copy{display:initial}
+ .sidebar-collapsed .signout-label{display:inline}
+ .sidebar-collapsed .sidebar-brand{justify-content:space-between;flex-wrap:nowrap}
+ .sidebar-collapsed .nav-item{justify-content:flex-start;padding:8px 10px}
+ .sidebar-collapsed .profile-strip{grid-template-columns:36px minmax(0,1fr) auto;justify-items:stretch}
+ .sidebar-toggle{display:none}
+ .mobile-menu-toggle{display:grid}
+ .app-shell.nav-open .sidebar-backdrop{display:block;position:fixed;inset:0;z-index:15;width:100%;height:100%;padding:0;border:0;border-radius:0;background:rgba(0,0,0,.56)}
+ main{padding:22px 20px 36px}
+ .topbar{padding:10px 20px}
+ .analytics-grid{grid-template-columns:minmax(0,1fr)}
+ .dashboard-card,.dashboard-card.wide,.dashboard-card.narrow{grid-column:1/-1}
+ .chat-layout,.data-layout{grid-template-columns:minmax(0,1fr)}
+ .chat-history-panel,.data-controls{position:static;max-height:none}
+ .chat-history-list{display:flex;overflow:auto}
+ .chat-history-item{flex:0 0 190px}
+ .optimization-workspace{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){
+ main{padding:16px 14px 28px}
+ .topbar{min-height:58px;padding:8px 14px}
+ .c{padding:14px}
+ .optimization-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chat-toolbar{grid-template-columns:1fr}
+ .chat-message.user{max-width:100%}
+ .data-control-grid{grid-template-columns:1fr}
+ .data-section-header{align-items:flex-start;flex-direction:column}
+ .data-section-header input{max-width:none;width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style></head><body>
 <div id="login"><div class="c"><h2 style="margin-top:0">Company AI Governance</h2><form id="lf"><input id="em" type="email" placeholder="Email" autocomplete="username" required><input id="pw" type="password" placeholder="Password" autocomplete="current-password" required><button style="width:100%">Sign in</button><p id="err" class="BLOCK"></p></form></div></div>
-<div id="app" hidden><header><b>AI Governance</b><nav id="nav"></nav><span id="who" class="m"></span><button id="out">Sign out</button></header><main id="main"></main></div>
+<div id="app" class="app-shell" hidden>
+ <aside class="sidebar" aria-label="Primary navigation">
+  <div class="sidebar-brand">
+   <div class="brand-link"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 7.2v9.6L12 21l7.5-4.2V7.2L12 3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span><span class="brand-name">AI Governance</span></div>
+   <button id="sidebar-toggle" class="icon-button sidebar-toggle" type="button" aria-label="Collapse sidebar" aria-expanded="true" aria-controls="nav" title="Collapse sidebar"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m5-11 2 3-2 3"/></svg></button>
+  </div>
+  <nav id="nav" aria-label="Workspace sections"></nav>
+  <div class="profile-strip">
+   <span id="profile-avatar" class="profile-avatar" aria-hidden="true"></span>
+   <div class="profile-copy"><div id="profile-name" class="profile-name"></div><div id="profile-role" class="profile-role"></div><div id="profile-dept" class="profile-dept"></div></div>
+   <button id="out" class="signout-button" type="button" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg><span class="signout-label">Sign out</span></button>
+  </div>
+ </aside>
+ <button id="sidebar-backdrop" class="sidebar-backdrop" type="button" aria-label="Close navigation" hidden></button>
+ <div class="app-content">
+  <header class="topbar">
+   <button id="mobile-menu-toggle" class="icon-button mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+   <div class="topbar-title"><span>Workspace</span><strong id="current-page-title">AI Chat</strong></div>
+  </header>
+  <main id="main"></main>
+ </div>
+</div>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),T=t=>t?String(t).replace("T"," ").slice(0,16):"";
-let tok=sessionStorage.tok,ME,conv=null,STAFF=false,MGR=false,names={};
+let tok=sessionStorage.tok,ME,conv=null,STAFF=false,MGR=false,names={},mediaObjectUrls=[];
+function releaseMediaUrls(){mediaObjectUrls.forEach(url=>URL.revokeObjectURL(url));mediaObjectUrls=[]}
 async function api(p,o={}){const h={Authorization:"Bearer "+tok};if(o.json)h["Content-Type"]="application/json";
  const r=await fetch(p,{method:o.method||"GET",headers:h,body:o.json?JSON.stringify(o.json):undefined});if(r.status==401){signout();throw new Error("Please sign in")}
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.detail=="string"?d.detail:JSON.stringify(d.detail||d));return d}
@@ -39,28 +265,221 @@ function markdown(text){
   return out.replace(/\uE000(\d+)\uE001/g,(m,i)=>blocks[Number(i)]);
 }
 const badge=d=>`<span class="b ${esc(d)}">${esc(d)}</span>`,nm=id=>esc(names[id]||("user "+id));
+const navIcons={
+ dashboard:'<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>',
+ chat:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',
+ data:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
+ history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/>',
+ decisions:'<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+ alerts:'<path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20h15.8a2 2 0 0 0 1.7-2.5L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4m0 4h.01"/>',
+ reviews:'<path d="m9 12 2 2 4-4"/><path d="M12 3 4 6v5c0 5 3.4 8 8 10 4.6-2 8-5 8-10V6l-8-3z"/>',
+ optimize:'<path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"/><path d="m19 14 1.2 2.8L23 18l-2.8 1.2L19 22l-1.2-2.8L15 18l2.8-1.2L19 14z"/>',
+ analytics:'<path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/>',
+ clients:'<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+ people:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+ policy:'<path d="M12 3 4 6v5c0 5 3.4 8 8 10 4.6-2 8-5 8-10V6l-8-3z"/><path d="M9 12h6m-3-3v6"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 1.8z"/>'
+};
+const navIcon=name=>`<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">${navIcons[name]}</svg>`;
+function plannedPage(title,phase){$("#main").innerHTML=`<section class="c"><h2 style="margin-top:0">${esc(title)}</h2><p class="m">This page is scheduled for Phase ${phase} of the approved redesign. Existing features remain available from the other navigation items.</p></section>`}
 $("#lf").onsubmit=async e=>{e.preventDefault();const r=await fetch("/auth/login",{method:"POST",body:new URLSearchParams({username:$("#em").value,password:$("#pw").value})});const d=await r.json();
  if(!r.ok){$("#err").textContent=typeof d.detail=="string"?d.detail:"Login failed";return}tok=sessionStorage.tok=d.access_token;$("#pw").value="";start()};
-function signout(){sessionStorage.removeItem("tok");tok=null;$("#app").hidden=true;$("#login").hidden=false}$("#out").onclick=signout;
+function signout(){releaseMediaUrls();sessionStorage.removeItem("tok");tok=null;$("#app").hidden=true;$("#login").hidden=false}$("#out").onclick=signout;
 async function start(){try{ME=await api("/me")}catch(e){return}MGR=ME.roles.includes("manager");STAFF=MGR||ME.roles.includes("department_head");
  for(const u of await api("/users"))names[u.id]=u.full_name+" ("+u.employee_code+")";
- $("#login").hidden=true;$("#app").hidden=false;$("#who").textContent=`${ME.full_name} · ${ME.roles[0].replace("_"," ")}${ME.department?" · "+ME.department:""}`;
- const tabs=[["Chat",vChat],["Data Analytics",vData],["Clients",vClients],["Optimization",vOpt],["History",vHist],["Decisions",vDec]].concat(STAFF?[["Alerts",vAlerts],["Reviews",vRev],["Analytics",vAna],["Policy",vPol],["People & Clients",vAdmin]]:[]);
- $("#nav").innerHTML=tabs.map((t,i)=>`<button data-i="${i}">${t[0]}</button>`).join("");
- $("#nav").onclick=e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#nav button").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","true");run(tabs[b.dataset.i][1])};
- $("#nav button").click()}
-async function run(f){$("#main").innerHTML='<p class="m">Loading…</p>';try{await f()}catch(e){$("#main").innerHTML=`<div class="c BLOCK">${esc(e.message)}</div>`}}
+ $("#login").hidden=true;$("#app").hidden=false;
+ const role=ME.roles[0].replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
+ $("#profile-name").textContent=ME.full_name;$("#profile-role").textContent=role;$("#profile-dept").textContent=ME.department||"Company-wide";
+ $("#profile-avatar").textContent=ME.full_name.split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase();
+ const sections=[
+  {title:"OVERVIEW",items:[["dashboard","Dashboard","dashboard",vDashboard],["chat","AI Chat","chat",vChat],["data","Data Analytics","data",vData]]},
+  {title:"MONITORING",items:[["history","Prompt History","history",vHist],["decisions","Decisions","decisions",vDec],["alerts","Security Alerts","alerts",vAlerts,true],["reviews","Reviews","reviews",vRev,true]]},
+  {title:"INTELLIGENCE",items:[["optimization","Prompt Optimization","optimize",vOpt],["analytics","Usage Analytics","analytics",vAna,true]]},
+  {title:"MANAGEMENT",items:[["clients","Clients","clients",vClients],["people","People & Departments","people",vAdmin,true],["policy","Policies","policy",vPol,true]]},
+  {title:"SYSTEM",items:[["settings","Settings","settings",()=>plannedPage("Settings",5)]]}
+ ].map(section=>({...section,items:section.items.filter(item=>!item[4]||STAFF)})).filter(section=>section.items.length);
+ const tabs=sections.flatMap(section=>section.items.map(item=>({key:item[0],label:item[1],icon:item[2],view:item[3]})));
+ $("#nav").innerHTML=sections.map(section=>`<section class="nav-section"><div class="nav-section-title">${section.title}</div>${section.items.map(item=>`<button class="nav-item" type="button" data-tab="${item[0]}" title="${item[1]}">${navIcon(item[2])}<span class="nav-label">${item[1]}</span></button>`).join("")}</section>`).join("");
+ const closeMobileNav=()=>{$("#app").classList.remove("nav-open");$("#mobile-menu-toggle").setAttribute("aria-expanded","false");$("#mobile-menu-toggle").setAttribute("aria-label","Open navigation");$("#sidebar-backdrop").hidden=true};
+ $("#sidebar-toggle").onclick=()=>{const collapsed=$("#app").classList.toggle("sidebar-collapsed");$("#sidebar-toggle").setAttribute("aria-expanded",String(!collapsed));$("#sidebar-toggle").setAttribute("aria-label",collapsed?"Expand sidebar":"Collapse sidebar");$("#sidebar-toggle").title=collapsed?"Expand sidebar":"Collapse sidebar"};
+ $("#mobile-menu-toggle").onclick=()=>{const open=$("#app").classList.toggle("nav-open");$("#mobile-menu-toggle").setAttribute("aria-expanded",String(open));$("#mobile-menu-toggle").setAttribute("aria-label",open?"Close navigation":"Open navigation");$("#sidebar-backdrop").hidden=!open};
+ $("#sidebar-backdrop").onclick=closeMobileNav;
+ $("#nav").onclick=e=>{const button=e.target.closest("[data-tab]");if(!button)return;const tab=tabs.find(item=>item.key===button.dataset.tab);if(!tab)return;
+  document.querySelectorAll("#nav [data-tab]").forEach(item=>item.removeAttribute("aria-current"));button.setAttribute("aria-current","true");$("#current-page-title").textContent=tab.label;closeMobileNav();run(tab.view)};
+ $("#nav [data-tab='chat']").click()}
+async function run(f){releaseMediaUrls();$("#main").innerHTML='<p class="m">Loading…</p>';try{await f()}catch(e){$("#main").innerHTML=`<div class="c BLOCK">${esc(e.message)}</div>`}}
+async function vDashboard(){
+ const [departments,users,decisions,optimization]=await Promise.all([
+  api("/departments"),api("/users"),api("/decisions"),api("/optimization/analytics")
+ ]);
+ let report=null,departmentAnalytics=null,alerts=[];
+ if(MGR){
+  [report,alerts]=await Promise.all([api("/reports/summary"),api("/alerts?open_only=false")]);
+ }else if(STAFF){
+  [departmentAnalytics,alerts]=await Promise.all([
+   api(`/departments/${ME.department_id}/analytics`),api("/alerts?open_only=false")
+  ]);
+ }
+ const departmentNames=Object.fromEntries(departments.map(department=>[department.id,department.name]));
+ const counts={ALLOW:0,BLOCK:0,REVIEW:0};
+ decisions.forEach(decision=>{const name=String(decision.decision||"").toUpperCase();if(name in counts)counts[name]++});
+ const aggregateCounts={ALLOW:0,BLOCK:0,REVIEW:0};
+ if(report){
+  report.decisions.forEach(item=>{const name=String(item.decision||"").toUpperCase();if(name in aggregateCounts)aggregateCounts[name]+=Number(item.count||0)});
+ }else if(departmentAnalytics){
+  Object.entries(departmentAnalytics.decisions||{}).forEach(([name,count])=>{const key=name.toUpperCase();if(key in aggregateCounts)aggregateCounts[key]+=Number(count||0)});
+ }else Object.assign(aggregateCounts,counts);
+ const promptTotal=Object.values(aggregateCounts).reduce((sum,value)=>sum+value,0);
+ const openAlerts=report
+  ? report.open_alerts.reduce((sum,item)=>sum+Number(item.count||0),0)
+  : departmentAnalytics?Number(departmentAnalytics.open_alerts||0):0;
+ const severityCounts={high:0,medium:0,low:0};
+ if(report){
+  report.open_alerts.forEach(item=>{const severity=String(item.severity||"").toLowerCase();if(severity in severityCounts)severityCounts[severity]+=Number(item.count||0)});
+ }else{
+  alerts.filter(alert=>!alert.resolved).forEach(alert=>{const severity=String(alert.severity||"").toLowerCase();if(severity in severityCounts)severityCounts[severity]++});
+ }
+ const formatNumber=value=>Number(value||0).toLocaleString();
+ const kpis=MGR?[
+  ["Total Employees",formatNumber(report.totals.employees)],
+  ["Total Departments",formatNumber(report.totals.departments)],
+  ["Total Prompts",formatNumber(promptTotal)],
+  ["Allowed Prompts",formatNumber(aggregateCounts.ALLOW)],
+  ["Blocked Prompts",formatNumber(aggregateCounts.BLOCK)],
+  ["Open Security Alerts",formatNumber(openAlerts)]
+ ]:STAFF?[
+  ["Department Employees",formatNumber(users.filter(user=>user.roles.includes("employee")).length)],
+  ["Department",ME.department||"—"],
+  ["Department Prompts",formatNumber(promptTotal)],
+  ["Allowed Prompts",formatNumber(aggregateCounts.ALLOW)],
+  ["Blocked Prompts",formatNumber(aggregateCounts.BLOCK)],
+  ["Open Security Alerts",formatNumber(openAlerts)]
+ ]:[
+  ["Recent Prompts",formatNumber(decisions.length)],
+  ["Allowed",formatNumber(counts.ALLOW)],
+  ["Blocked",formatNumber(counts.BLOCK)],
+  ["Awaiting Review",formatNumber(counts.REVIEW)]
+ ];
+ const heading=MGR?"Company overview":STAFF?`${ME.department||"Department"} overview`:"My activity";
+ const decisionWindow="Based on the latest 200 role-scoped decision records.";
+ const today=new Date();
+ const days=Array.from({length:7},(_,index)=>{
+  const date=new Date(Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate()-6+index));
+  const key=date.toISOString().slice(0,10);
+  return {key,label:date.toLocaleDateString(undefined,{weekday:"short",timeZone:"UTC"})};
+ });
+ const activity=days.map(day=>{
+  const dayRecords=decisions.filter(decision=>String(decision.created_at||"").slice(0,10)===day.key);
+  const values={ALLOW:0,BLOCK:0,REVIEW:0};
+  dayRecords.forEach(decision=>{const name=String(decision.decision||"").toUpperCase();if(name in values)values[name]++});
+  return {...day,values,total:Object.values(values).reduce((sum,value)=>sum+value,0)};
+ });
+ const maxActivity=Math.max(1,...activity.map(day=>day.total));
+ const activityMarkup=activity.map(day=>{
+  const width=day.total?Math.max(3,day.total/maxActivity*100):0;
+  const segment=(name,kind)=>day.total?`<span class="dashboard-segment-${kind}" style="width:${day.values[name]/day.total*100}%" title="${name}: ${day.values[name]}"></span>`:"";
+  return `<div class="dashboard-trend-row"><span>${day.label}</span><div class="dashboard-trend-track" style="width:${width}%">${segment("ALLOW","allow")}${segment("BLOCK","block")}${segment("REVIEW","review")}</div><b>${day.total}</b></div>`;
+ }).join("");
+ let usageRows=[];
+ if(report){
+   const byDepartment=new Map(departments.map(department=>[department.name,{name:department.name,prompts:0}]));
+  report.decisions.forEach(item=>{
+    const name=item.department==="company"?"Company-wide":item.department;
+    const entry=byDepartment.get(name)||{name,prompts:0};
+    entry.prompts+=Number(item.count||0);byDepartment.set(name,entry);
+  });
+  usageRows=[...byDepartment.values()].sort((a,b)=>b.prompts-a.prompts);
+ }else if(departmentAnalytics){
+   const employeePrompts=new Map(departmentAnalytics.by_employee.map(item=>[item.employee_code,Number(item.prompts||0)]));
+   usageRows=users.filter(user=>user.roles.includes("employee")).map(user=>({name:user.full_name,prompts:employeePrompts.get(user.employee_code)||0}));
+ }else{
+  usageRows=[{name:ME.department||"My department",prompts:decisions.length}];
+ }
+ const maxUsage=Math.max(1,...usageRows.map(item=>item.prompts));
+ const usageMarkup=usageRows.length?usageRows.map(item=>`<div class="dashboard-usage-row"><span class="dashboard-usage-label" title="${esc(item.name)}">${esc(item.name)}</span><div class="dashboard-usage-track"><span style="width:${item.prompts/maxUsage*100}%"></span></div><span class="dashboard-usage-value">${formatNumber(item.prompts)}</span></div>`).join(""):'<div class="dashboard-empty">No activity recorded yet.</div>';
+ const recentMarkup=decisions.length?decisions.slice(0,6).map(item=>{
+  const department=departmentNames[item.department_id]||ME.department||"Company-wide";
+  return `<div class="dashboard-feed-item"><div class="dashboard-feed-main"><div class="dashboard-feed-title"><b>${esc(names[item.user_id]||"Employee")}</b><span class="m">${esc(department)}</span>${badge(item.decision)}</div><div class="dashboard-feed-prompt">${esc(item.prompt||"")}</div></div><span class="dashboard-feed-time">${esc(T(item.created_at))}</span></div>`;
+ }).join(""):'<div class="dashboard-empty">No prompt activity yet.</div>';
+ const alertRows=alerts.filter(alert=>!alert.resolved).slice(0,4);
+ const alertMarkup=alertRows.length?alertRows.map(alert=>{
+  const severity=String(alert.severity||"").toLowerCase();
+  return `<div class="dashboard-feed-item"><div class="dashboard-feed-main"><div class="dashboard-feed-title"><span class="b ${esc(severity)}">${esc(severity||"alert")}</span><b>${esc(alert.kind||"Security event")}</b></div><div class="dashboard-feed-prompt">${esc(alert.detail||"")}</div></div><span class="dashboard-feed-time">${esc(T(alert.created_at))}</span></div>`;
+ }).join(""):'<div class="dashboard-empty">No open security alerts.</div>';
+ const providerCounts={};
+ decisions.filter(item=>String(item.decision).toUpperCase()==="ALLOW"&&item.provider).forEach(item=>{
+  const key=String(item.provider).toLowerCase();
+  providerCounts[key]=(providerCounts[key]||0)+1;
+ });
+ const geminiRequests=providerCounts.gemini||0;
+ const providerMarkup=Object.entries(providerCounts).filter(([provider])=>provider!=="gemini").sort((a,b)=>b[1]-a[1]).map(([provider,count])=>`<div class="dashboard-provider-row"><span>${esc(provider)}</span><span>${formatNumber(count)} allowed</span></div>`).join("");
+ const chatInput=report?report.tokens.reduce((sum,item)=>sum+Number(item.input||0),0):departmentAnalytics?Number(departmentAnalytics.input_tokens||0):null;
+ const chatOutput=report?report.tokens.reduce((sum,item)=>sum+Number(item.output||0),0):departmentAnalytics?Number(departmentAnalytics.output_tokens||0):null;
+ const usageKpis=chatInput===null?[
+  ["Optimization attempts",optimization.optimization_attempts],
+  ["Optimizer API tokens",optimization.optimization_model_usage.total_tokens],
+  ["Prompt tokens saved",optimization.total_tokens_saved]
+ ]:[
+  ["Chat input tokens",chatInput],
+  ["Chat output tokens",chatOutput],
+  ["Optimizer API tokens",optimization.optimization_model_usage.total_tokens]
+ ];
+ const securitySection=STAFF?`<section class="dashboard-card narrow"><h2>Security overview</h2><p class="dashboard-card-subtitle">${MGR?"Open alerts by severity":"Open department alerts by severity (latest 200 accessible records)"}</p><div class="dashboard-security">${Object.entries(severityCounts).map(([severity,count])=>`<div class="dashboard-risk"><span>${severity}</span><strong>${formatNumber(count)}</strong></div>`).join("")}</div><h2>Recent security alerts</h2><div class="dashboard-feed">${alertMarkup}</div></section>`:"";
+ $("#main").innerHTML=`<div class="dashboard-heading"><div><h1>${esc(heading)}</h1><p>${MGR?"Live company metrics from governance records.":STAFF?"Department-scoped metrics from governance records.":"Your personal activity and optimization metrics."}</p></div></div>
+ <div class="dashboard-kpis">${kpis.map(([label,value])=>`<div class="dashboard-kpi"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`).join("")}</div>
+ <div class="dashboard-layout">
+  <section class="dashboard-card wide"><h2>Prompt activity</h2><p class="dashboard-card-subtitle">${esc(decisionWindow)} Daily decisions over the last 7 days.</p><div class="dashboard-trends">${activityMarkup}</div><div class="dashboard-legend"><span><i style="background:var(--ok)"></i>Allowed</span><span><i style="background:var(--bad)"></i>Blocked</span><span><i style="background:var(--warn)"></i>Review</span></div></section>
+  <section class="dashboard-card narrow"><h2>${MGR?"Department usage":STAFF?"Department activity":"Your department"}</h2><p class="dashboard-card-subtitle">${MGR?"Prompt decisions by department.":STAFF?"Prompt activity by employee.":"Only your own authorized activity is shown."}</p><div class="dashboard-usage-list">${usageMarkup}</div></section>
+  ${securitySection}
+  <section class="dashboard-card wide"><h2>Recent activity</h2><p class="dashboard-card-subtitle">${esc(decisionWindow)} Prompts and governance outcomes.</p><div class="dashboard-feed">${recentMarkup}</div></section>
+  <section class="dashboard-card narrow"><h2>AI usage</h2><p class="dashboard-card-subtitle">${chatInput===null?"Personal optimization usage.":"Recorded chat and optimization token usage."}</p><div class="dashboard-security">${usageKpis.map(([label,value])=>`<div class="dashboard-risk"><span>${esc(label)}</span><strong>${formatNumber(value)}</strong></div>`).join("")}</div><h2 style="margin-top:12px">Provider mix</h2><p class="dashboard-card-subtitle">Counts from allowed decisions in the latest 200 records; approved reviews are not included.</p><div class="dashboard-provider-row"><span>Gemini requests</span><span>${formatNumber(geminiRequests)} allowed</span></div>${providerMarkup||'<div class="dashboard-empty">No other allowed provider requests in the recent records.</div>'}</section>
+ </div>`;
+}
 async function vChat(){
- const cl=await api("/clients");conv=null;
- $("#main").innerHTML=`<div class="c"><h3 style="margin-top:0">Ask the company AI</h3><label class="m">Client (optional) </label><select id="cl"><option value="">No client</option>${cl.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
- <textarea id="pr" rows="4" placeholder="Type your work request…"></textarea>
- <div class="optimization-controls"><button id="op" disabled>Optimize</button><button id="sd" disabled>Send</button><button id="nw">New conversation</button><span class="m">Prompts must be verified before sending.</span></div>
- <div id="opt-status" class="optimization-status" role="status" aria-live="polite">Enter a prompt to begin.</div><span id="opt-spinner" class="spinner" hidden></span>
+ const [cl,availableProviders,initialConversations]=await Promise.all([api("/clients"),api("/ai/providers"),api("/conversations")]);
+ const clientNames=Object.fromEntries(cl.map(client=>[client.id,client.name]));let conversationRows=initialConversations;conv=null;
+ $("#main").innerHTML=`<div class="page-heading"><div><h1>AI Chat</h1><p>Governed conversations, prompt verification, and model selection.</p></div></div>
+ <div class="chat-layout"><aside class="chat-history-panel" aria-label="Conversation history"><div class="chat-history-header"><span>Conversations</span><button id="nw" type="button">New conversation</button></div><div id="chat-history-list" class="chat-history-list" role="list"></div></aside>
+ <section class="chat-workspace"><div class="c chat-composer"><h2 style="margin:0 0 12px;font-size:15px">Ask the company AI</h2>
+ <div class="chat-toolbar"><label>Model<select id="provider"><option value="auto">Auto-select by prompt complexity</option>${availableProviders.map(p=>`<option value="${esc(p.name)}">${esc(p.name)} · ${esc(p.model)}</option>`).join("")}</select></label>
+ <label>Client (optional)<select id="cl"><option value="">No client</option>${cl.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></label></div>
+ <p class="m">Auto-select routes simple prompts to lightweight models and complex or project-level work to higher-priority models. Administrators control available models.</p>
+ <div class="chat-option-row"><label><input id="web-search" type="checkbox"> Search public web (when enabled by policy)</label><label><input id="generate-pdf" type="checkbox"> Always generate a PDF</label></div>
+ <textarea id="pr" rows="4" aria-label="Prompt" placeholder="Type your work request…"></textarea>
+ <p class="m">Image and spoken-audio requests use Gemini generation. Media is temporary and not saved to conversation history; provider charges may apply.</p>
+ <div class="optimization-controls"><button id="op" disabled>Optimize</button><button id="sd" disabled>Send</button><span class="m">Prompts must be verified before sending.</span></div>
+ <div class="chat-status-row"><div id="opt-status" class="optimization-status" role="status" aria-live="polite">Enter a prompt to begin.</div><span id="opt-spinner" class="spinner" hidden></span></div>
  <div id="opt-stats" class="m optimization-stats">Original tokens: 0 · Optimized tokens: 0 · Savings: 0% · Method: —</div>
  <details id="opt-original-wrap" hidden><summary class="m">Original prompt</summary><pre id="opt-original"></pre></details>
- <p class="m">Optimization verification is invalidated whenever you edit the prompt. All prompt versions are subject to company access controls.</p></div><div id="log"></div>`;
- let generation=0,verificationToken=null,originalPrompt="",stats={original:0,optimized:0,saved:0,percentage:0,accuracy:"estimated",method:"—",optimizationUsage:null};
- const status=$("#opt-status"),opt=$("#op"),submit=$("#sd"),area=$("#pr"),spinner=$("#opt-spinner");
+ <p class="m">Editing invalidates prompt verification. Company access controls apply to all prompt versions.</p></div>
+ <div id="log" class="chat-log" aria-live="polite"><div class="chat-empty-state">Select a conversation or enter a prompt to begin.</div></div></section></div>`;
+ let generation=0,verificationToken=null,verificationProvider=null,originalPrompt="",stats={original:0,optimized:0,saved:0,percentage:0,accuracy:"estimated",method:"—",optimizationUsage:null};
+ const status=$("#opt-status"),opt=$("#op"),submit=$("#sd"),area=$("#pr"),spinner=$("#opt-spinner"),providerSelect=$("#provider");
+ function renderConversationList(rows){
+  $("#chat-history-list").innerHTML=rows.length?rows.map(item=>{
+   const owner=STAFF?(names[item.user_id]||"Conversation"):"Conversation";
+   const client=clientNames[item.client_id]||"No client";
+   return `<div role="listitem"><button class="chat-history-item" type="button" data-conversation="${esc(item.id)}" aria-current="${item.id===conv}"><strong>${esc(owner)}</strong><span>${esc(T(item.created_at))} · ${Number(item.messages||0)} messages · ${esc(client)}</span></button></div>`;
+  }).join(""):'<div class="chat-history-empty">No saved conversations yet.</div>';
+ }
+ async function refreshConversationList(){
+  try{conversationRows=await api("/conversations");renderConversationList(conversationRows)}
+  catch(error){setStatus(`Conversation history could not be refreshed: ${error.message}`,"BLOCK")}
+ }
+ function renderConversationMessages(messages){
+  if(!messages.length)return '<div class="chat-empty-state">This conversation has no messages yet.</div>';
+  return messages.map(message=>{
+   const isUser=message.role==="user";
+   return `<article class="chat-message ${isUser?"user":"assistant"}"><div class="chat-message-meta"><span>${isUser?"You":"Company AI"} · ${esc(T(message.created_at))}</span>${isUser?"":'<button type="button" data-copy-response>Copy response</button>'}</div><div class="chat-message-body ${isUser?"":"answer"}">${isUser?esc(message.content):markdown(message.content)}</div><div class="m">${Number(message.input_tokens||0)} input · ${Number(message.output_tokens||0)} output tokens</div></article>`;
+  }).join("");
+ }
+ renderConversationList(initialConversations);
+ function createMediaUrl(media){
+  const raw=atob(media.data),bytes=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([bytes],{type:media.mime_type}));
+  mediaObjectUrls.push(url);return url;
+ }
  function showStats(next){
   stats={...stats,...next};
   const usage=stats.optimizationUsage;
@@ -72,8 +491,40 @@ async function vChat(){
   status.className="optimization-status "+kind;
   spinner.hidden=!loading;
  }
+ $("#log").onclick=async event=>{
+  const copyButton=event.target.closest?.("[data-copy-response]");
+  if(copyButton){
+   const response=copyButton.closest(".chat-message")?.querySelector(".answer")?.innerText;
+   if(!response)return;
+   try{await navigator.clipboard.writeText(response);setStatus("Response copied to clipboard.")}
+   catch(error){setStatus(`Could not copy response: ${error.message}`,"BLOCK")}
+   return;
+  }
+  const button=event.target.closest?.("[data-pdf-url]");
+  if(!button)return;
+  button.disabled=true;
+  setStatus("Preparing your PDF…","",true);
+  try{
+   const response=await fetch(button.dataset.pdfUrl,{headers:{Authorization:"Bearer "+tok}});
+   if(response.status===401){signout();throw new Error("Please sign in")}
+   if(!response.ok){
+    const data=await response.json().catch(()=>({}));
+    throw new Error(typeof data.detail==="string"?data.detail:"PDF download failed");
+   }
+   const link=document.createElement("a");
+   link.href=URL.createObjectURL(await response.blob());
+   link.download="ai-generated-report.pdf";
+   document.body.appendChild(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+   setStatus("PDF downloaded.");
+  }catch(error){
+   setStatus(`PDF download failed: ${error.message}`,"BLOCK");
+  }finally{
+   button.disabled=false;spinner.hidden=true;
+  }
+ };
  function edited(){
-  generation++;verificationToken=null;originalPrompt=area.value;
+  generation++;verificationToken=null;verificationProvider=null;originalPrompt=area.value;
   $("#opt-original-wrap").hidden=true;
   submit.disabled=true;
   if(!area.value.trim()){
@@ -86,20 +537,36 @@ async function vChat(){
   setStatus("Click Optimize to check and optimize this prompt.");
  }
  area.addEventListener("input",edited);
+ providerSelect.addEventListener("change",edited);
+ $("#chat-history-list").onclick=async event=>{
+  const button=event.target.closest("[data-conversation]");if(!button)return;
+  setStatus("Loading conversation…","",true);
+  try{
+   const conversation=await api(`/conversations/${button.dataset.conversation}`);
+   conv=conversation.id;$("#cl").value=conversation.client_id&&clientNames[conversation.client_id]?String(conversation.client_id):"";
+   area.value="";$("#web-search").checked=false;$("#generate-pdf").checked=false;edited();
+   $("#log").innerHTML=renderConversationMessages(conversation.history||[]);
+   $("#chat-history-list").querySelectorAll("[data-conversation]").forEach(item=>item.setAttribute("aria-current",String(item.dataset.conversation===conv)));
+   setStatus("Conversation loaded. New prompts will continue this conversation.");
+   $("#log").scrollTop=$("#log").scrollHeight;
+  }catch(error){setStatus(`Could not load conversation: ${error.message}`,"BLOCK")}
+  finally{spinner.hidden=true}
+ };
  opt.onclick=async()=>{
-  const version=generation,prompt=area.value;
+  const version=generation,prompt=area.value,providerMode=providerSelect.value;
   if(!prompt.trim())return;
   verificationToken=null;opt.disabled=true;submit.disabled=true;opt.textContent="Optimizing…";setStatus("Optimizing your prompt…","",true);
   try{
-   const result=await send("POST","/optimization/optimize",{prompt,method:"semantic"});
+   const result=await send("POST","/optimization/optimize",{prompt,method:"semantic",provider:providerMode});
    if(version!==generation||area.value!==prompt)return;
    showStats({original:result.original_token_count,optimized:result.optimized_token_count,saved:result.tokens_saved,percentage:result.savings_percentage,accuracy:result.count_accuracy,method:result.optimization_method,optimizationUsage:result.optimization_usage});
    if(result.status==="optimized"||result.status==="already_optimized"||result.status==="corrected"){
-    originalPrompt=result.original_prompt;area.value=result.optimized_prompt;verificationToken=result.verification_token;
+    originalPrompt=result.original_prompt;area.value=result.optimized_prompt;verificationToken=result.verification_token;verificationProvider=result.selected_provider||providerMode;
     $("#opt-original").textContent=originalPrompt;$("#opt-original-wrap").hidden=originalPrompt===result.optimized_prompt;
-    opt.disabled=true;opt.textContent="Optimize";submit.disabled=!verificationToken;
-    const status=result.status==="optimized"?"Optimized and verified":result.status==="corrected"?"Prompt corrected and verified · no token savings":"Already Optimized";
-    setStatus(status,"ALLOW");
+    opt.disabled=true;opt.textContent="Optimize";submit.disabled=!verificationToken||!verificationProvider;
+    const statusMessage=result.status==="optimized"?"Optimized and verified":result.status==="corrected"?"Prompt corrected and verified · no token savings":result.message||"Already Optimized";
+    const chosen=availableProviders.find(p=>p.name===verificationProvider);
+    setStatus(`${statusMessage}${chosen?` · ${chosen.name} / ${chosen.model}`:""}`,"ALLOW");
    }else{
     verificationToken=null;opt.disabled=false;opt.textContent="Retry optimization";submit.disabled=true;setStatus(result.message||"Optimization was rejected; the original prompt remains unchanged.","BLOCK");
    }
@@ -111,27 +578,45 @@ async function vChat(){
  submit.onclick=async()=>{
   const prompt=area.value,token=verificationToken,original=originalPrompt;
   if(!token||!prompt.trim())return;
-  submit.disabled=true;opt.disabled=true;area.disabled=true;$("#cl").disabled=true;setStatus("Sending verified prompt…","",true);
+  submit.disabled=true;opt.disabled=true;area.disabled=true;providerSelect.disabled=true;$("#cl").disabled=true;$("#web-search").disabled=true;$("#generate-pdf").disabled=true;setStatus("Sending verified prompt…","",true);
   try{
-   const result=await send("POST","/ai/chat",{prompt,optimization_token:token,client_id:$("#cl").value?+$("#cl").value:null,conversation_id:conv});conv=result.conversation_id;
+   const result=await send("POST","/ai/chat",{prompt,optimization_token:token,provider:verificationProvider,client_id:$("#cl").value?+$("#cl").value:null,conversation_id:conv,web_search:$("#web-search").checked,generate_pdf:$("#generate-pdf").checked});conv=result.conversation_id;
    const saved=result.optimization;
    const optimizationInfo=saved?`<p class="m">Prompt tokens: ${saved.original_token_count} → ${saved.optimized_token_count} · saved ${saved.tokens_saved} (${Number(saved.savings_percentage).toFixed(1)}%) · ${esc(saved.count_accuracy)} count · ${esc(saved.method)}</p>${saved.model_usage?`<p class="m">Optimizer calls (${esc(saved.model_usage.provider)} · ${esc(saved.model_usage.model)}): ${saved.model_usage.input_tokens} input + ${saved.model_usage.output_tokens} output tokens (${esc(saved.model_usage.accuracy)}), rewrite + verification.</p>`:""}`:"";
    const usage=result.model_usage;
    const usageInfo=usage?`<p class="m">${usage.accuracy==="reported"?"Provider-reported":"Estimated"} usage (${esc(usage.provider)} · ${esc(usage.model)}): ${usage.input_tokens} input + ${usage.output_tokens} output tokens for the full request, including system instructions and conversation history.</p>`:"";
-   $("#log").insertAdjacentHTML("afterbegin",`<div class="c"><div class="u">${esc(prompt)}</div>${original&&original!==prompt?`<details><summary class="m">Original prompt</summary><div class="u">${esc(original)}</div></details>`:""}${optimizationInfo}${usageInfo}${badge(result.decision)} <div class="answer">${markdown(result.response||result.message||"")}</div>${result.reasons.length?`<ul>${result.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<details><summary class="m">The 7 checks</summary>${result.checks.map(c=>`<div class="m">${c.result=="ok"?"✓":c.result=="review"?"?":"✗"} ${esc(c.check)} — ${esc(c.detail)}</div>`).join("")}</details></div>`);
-   area.value="";area.disabled=false;$("#cl").disabled=false;edited();setStatus("Prompt submitted. Enter another prompt to continue.");
+   const sources=result.web_sources?.length?`<div class="m">Web sources: <ul>${result.web_sources.map(source=>`<li><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title)}</a></li>`).join("")}</ul></div>`:"";
+   const pdfAction=result.pdf_url?`<p><button type="button" data-pdf-url="${esc(result.pdf_url)}">Download PDF</button></p>`:"";
+   const imageOutput=result.generated_image;
+   const imageHtml=imageOutput?`<figure><img src="${createMediaUrl(imageOutput)}" alt="AI-generated image" style="display:block;max-width:100%;height:auto"><figcaption><a download="${esc(imageOutput.filename)}" href="${mediaObjectUrls[mediaObjectUrls.length-1]}">Download image</a></figcaption></figure>`:"";
+   const voiceOutput=result.generated_voice;
+   const voiceHtml=voiceOutput?`<div><audio controls preload="none"><source src="${createMediaUrl(voiceOutput)}" type="${esc(voiceOutput.mime_type)}"></audio><p><a download="${esc(voiceOutput.filename)}" href="${mediaObjectUrls[mediaObjectUrls.length-1]}">Download voice audio</a></p></div>`:"";
+   if($("#log .chat-empty-state"))$("#log").innerHTML="";
+   $("#log").insertAdjacentHTML("beforeend",`<article class="chat-message user"><div class="chat-message-meta"><span>You</span></div><div class="chat-message-body">${esc(prompt)}</div></article><article class="chat-message assistant"><div class="chat-message-meta"><span>Company AI · ${esc(usage?.provider||verificationProvider||"Auto-selected")}</span><button type="button" data-copy-response>Copy response</button></div>${original&&original!==prompt?`<details><summary class="m">Original prompt</summary><div class="u">${esc(original)}</div></details>`:""}${optimizationInfo}${usageInfo}${badge(result.decision)} <div class="chat-message-body answer">${markdown(result.response||result.message||"")}</div>${imageHtml}${voiceHtml}${sources}${pdfAction}${result.reasons.length?`<ul>${result.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}<details><summary class="m">The 7 checks</summary>${result.checks.map(c=>`<div class="m">${c.result=="ok"?"✓":c.result=="review"?"?":"✗"} ${esc(c.check)} — ${esc(c.detail)}</div>`).join("")}</details></article>`);
+   area.value="";area.disabled=false;providerSelect.disabled=false;$("#cl").disabled=false;$("#web-search").disabled=false;$("#web-search").checked=false;$("#generate-pdf").disabled=false;$("#generate-pdf").checked=false;edited();setStatus("Prompt submitted. Enter another prompt to continue.");$("#log").scrollTop=$("#log").scrollHeight;
+   await refreshConversationList();
   }catch(error){
-   area.disabled=false;$("#cl").disabled=false;verificationToken=null;submit.disabled=true;opt.disabled=false;opt.textContent="Optimize";setStatus(`Send failed: ${error.message}. Reassess before retrying.`,"BLOCK");
+   area.disabled=false;providerSelect.disabled=false;$("#cl").disabled=false;$("#web-search").disabled=false;$("#generate-pdf").disabled=false;
+   if(error.message.includes("TAVILY_API_KEY is not configured")){
+    verificationToken=token;submit.disabled=false;opt.disabled=true;opt.textContent="Optimize";
+    setStatus("Web search is not configured on the server. Uncheck “Search the public web” to send without search, or contact your administrator to configure Tavily. Your prompt is still verified.","BLOCK");
+   }else if(error.message.includes("AI provider is temporarily unavailable")||error.message.includes("AI provider is not configured on the server")){
+    verificationToken=token;submit.disabled=false;opt.disabled=true;opt.textContent="Optimize";
+    setStatus(`${error.message} Your prompt is still verified; retry Send when the provider is available.`,"BLOCK");
+   }else{
+    verificationToken=null;submit.disabled=true;opt.disabled=false;opt.textContent="Optimize";setStatus(`Send failed: ${error.message}. Reassess before retrying.`,"BLOCK");
+   }
   }finally{spinner.hidden=true}
  };
- $("#nw").onclick=()=>{conv=null;$("#log").innerHTML=""};
+ $("#nw").onclick=()=>{releaseMediaUrls();conv=null;$("#log").innerHTML='<div class="chat-empty-state">Start a new governed conversation.</div>';area.value="";$("#web-search").checked=false;$("#generate-pdf").checked=false;edited();renderConversationList(conversationRows)};
 }
 function chartSvg(chart){
  const W=760,H=300,left=55,right=15,top=20,bottom=48;
- const colors=["#1f5f7a","#5cc08b","#a8741a","#b3362d","#7c63a7","#3b82a0"];
+ const colors=["#6366F1","#10B981","#F59E0B","#EF4444","#8B5CF6","#38BDF8"];
  if(!chart||!chart.labels||!chart.labels.length)return '<p class="m">No chartable values.</p>';
- if(chart.type==="pie"){
-  let total=chart.datasets[0].values.reduce((a,b)=>a+Number(b||0),0)||1,cx=380,cy=150,r=105,start=-Math.PI/2,parts="";
+ if(chart.type==="pie"||chart.type==="donut"){
+  const donut=chart.type==="donut";
+  let total=chart.datasets[0].values.reduce((a,b)=>a+Number(b||0),0)||1,cx=380,cy=150,r=donut?96:105,start=-Math.PI/2,parts="";
   chart.datasets[0].values.forEach((v,i)=>{
    const angle=start+2*Math.PI*Number(v||0)/total,end=start+2*Math.PI*Number(v||0)/total;
    const x1=cx+r*Math.cos(start),y1=cy+r*Math.sin(start),x2=cx+r*Math.cos(end),y2=cy+r*Math.sin(end);
@@ -139,14 +624,14 @@ function chartSvg(chart){
    parts+=`<path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z" fill="${colors[i%colors.length]}"><title>${esc(chart.labels[i])}: ${v}</title></path>`;
    start=end;
   });
-  return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img">${parts}</svg>`;
+  return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img">${parts}${donut?`<circle cx="${cx}" cy="${cy}" r="54" fill="var(--p)"/>`:""}</svg>`;
  }
  if(chart.type==="heatmap"){
   const cols=chart.series.length,rows=chart.labels.length,cw=(W-left-right)/Math.max(cols,1),rh=(H-top-bottom)/Math.max(rows,1),max=Math.max(1,...chart.matrix.flat());
   let out=`<svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img">`;
   chart.labels.forEach((label,r)=>{chart.series.forEach((series,c)=>{
    const value=chart.matrix[r]?.[c]||0,alpha=.12+.88*value/max;
-   out+=`<rect x="${left+c*cw}" y="${top+r*rh}" width="${cw-2}" height="${rh-2}" fill="#1f5f7a" opacity="${alpha}"><title>${esc(label)} / ${esc(series)}: ${value}</title></rect>`;
+   out+=`<rect x="${left+c*cw}" y="${top+r*rh}" width="${cw-2}" height="${rh-2}" fill="#6366F1" opacity="${alpha}"><title>${esc(label)} / ${esc(series)}: ${value}</title></rect>`;
   });out+=`<text x="${left-8}" y="${top+r*rh+rh/2}" text-anchor="end">${esc(label.slice(0,16))}</text>`});
   chart.series.forEach((series,c)=>out+=`<text x="${left+c*cw+cw/2}" y="${top-6}" text-anchor="middle">${esc(series.slice(0,12))}</text>`);
   return out+"</svg>";
@@ -187,29 +672,111 @@ function chartSvg(chart){
  return out+"</svg>";
 }
 async function vData(){
- $("#main").innerHTML=`<div class="analytics-grid"><div class="c"><h3 style="margin-top:0">Data Analytics</h3><label class="m">CSV or JSON file</label><input id="da-file" type="file" accept=".csv,.json,application/json,text/csv" style="width:100%"><label class="m">Dataset JSON</label><textarea id="da-json" rows="11" placeholder='[{"month":"Jan","sales":120},{"month":"Feb","sales":150}]'></textarea><label class="m">Chart</label><select id="da-chart" style="width:100%"><option>bar</option><option>line</option><option>pie</option><option>scatter</option><option>histogram</option><option>heatmap</option></select><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px"><select id="da-x"><option value="">X / label column</option></select><select id="da-y"><option value="">Y / value column</option></select></div><select id="da-group" style="width:100%;margin-top:6px"><option value="">No comparison group</option></select><label class="m"><input id="da-drop" type="checkbox" checked> Drop rows with missing values</label><div style="margin-top:10px"><button id="da-run">Analyze</button> <button id="da-csv">Export CSV</button> <button id="da-json-export">Export JSON</button></div></div><div><div id="da-output" class="c"><p class="m">Upload or paste a dataset, then select Analyze.</p></div></div></div>`;
+ $("#main").innerHTML=`<div class="page-heading"><div><h1>Data Analytics</h1><p>Explore a CSV or JSON dataset, inspect data quality, and export results.</p></div></div>
+ <div class="data-layout"><aside class="c data-controls"><h2>Dataset &amp; chart</h2><div id="da-status" class="optimization-verify" role="status" aria-live="polite">Upload a file or paste an array of JSON objects to begin.</div>
+ <label class="data-field">Upload CSV or JSON<input id="da-file" type="file" accept=".csv,.json,application/json,text/csv"></label>
+ <label class="data-field">Dataset JSON<textarea id="da-json" rows="8" placeholder='[{"month":"Jan","sales":120},{"month":"Feb","sales":150}]'></textarea></label>
+ <label class="data-field">Chart type<select id="da-chart"><option value="bar">Bar</option><option value="line">Line</option><option value="pie">Pie</option><option value="donut">Donut</option><option value="histogram">Histogram</option><option value="scatter">Scatter</option><option value="heatmap">Correlation heatmap</option></select></label>
+ <div class="data-control-grid"><label class="data-field">Label / X<select id="da-x"><option value="">Choose column</option></select></label><label class="data-field">Value / Y<select id="da-y"><option value="">Choose column</option></select></label></div>
+ <label class="data-field">Compare by<select id="da-group"><option value="">No comparison group</option></select></label>
+ <label class="chat-option-row"><input id="da-drop" type="checkbox" checked> Drop rows with missing values</label>
+ <div class="data-actions"><button id="da-run" type="button" disabled>Analyze dataset</button><button id="da-chart-download" type="button" disabled>Download chart</button><button id="da-csv" type="button" disabled>Export CSV</button><button id="da-json-export" type="button" disabled>Export JSON</button></div></aside>
+ <section class="data-results"><div id="da-overview" class="data-section"><h2>Dataset overview</h2><div class="dashboard-empty">No dataset loaded.</div></div>
+ <div id="da-preview-section" class="data-section"><div class="data-section-header"><h2>Dataset preview</h2><input id="da-search" type="search" placeholder="Search rows…" aria-label="Search dataset rows" disabled></div><div id="da-preview"><p class="m">Upload a dataset or paste JSON to preview rows.</p></div></div>
+ <div id="da-output" class="data-section data-output"><h2>Analysis</h2><p class="m">Run an analysis to see charts, column statistics, and missing-value details.</p></div></section></div>`;
  let currentRows=[];
+ const setDataStatus=(message,error=false)=>{const el=$("#da-status");el.textContent=message;el.className=`optimization-verify${error?" BLOCK":""}`};
+ const columnsFor=rows=>[...new Set(rows.flatMap(row=>Object.keys(row)))];
+ const isNumeric=value=>value!==null&&value!==""&&typeof value!=="boolean"&&Number.isFinite(Number(String(value).replace(/,/g,"")));
  const populate=()=>{
-  const cols=[...new Set(currentRows.flatMap(r=>Object.keys(r)))];
+  const cols=columnsFor(currentRows),numeric=cols.filter(col=>currentRows.filter(row=>isNumeric(row[col])).length>=Math.max(1,currentRows.length*.6));
   for(const id of ["da-x","da-y","da-group"]){
    const select=$("#"+id),current=select.value;
-   select.innerHTML=(id==="da-x"?"<option value=\"\">X / label column</option>":id==="da-y"?'<option value="">Y / value column</option>':'<option value="">No comparison group</option>');
-   cols.forEach(c=>select.insertAdjacentHTML("beforeend",`<option value="${esc(c)}">${esc(c)}</option>`));
-   if([...select.options].some(o=>o.value===current))select.value=current;
+   select.innerHTML=id==="da-x"?'<option value="">Choose column</option>':id==="da-y"?'<option value="">Choose column</option>':'<option value="">No comparison group</option>';
+   cols.forEach(col=>select.insertAdjacentHTML("beforeend",`<option value="${esc(col)}">${esc(col)}</option>`));
+   if(cols.includes(current))select.value=current;
+   else if(id==="da-x")select.value=cols[0]||"";
+   else if(id==="da-y")select.value=numeric[0]||"";
   }
+  $("#da-search").disabled=!currentRows.length;$("#da-run").disabled=!currentRows.length;
+  $("#da-csv").disabled=!currentRows.length;$("#da-json-export").disabled=!currentRows.length;
+  renderOverview();renderPreview();
+ };
+ const renderOverview=()=>{
+  if(!currentRows.length){$("#da-overview").innerHTML='<h2>Dataset overview</h2><div class="dashboard-empty">No dataset loaded.</div>';return}
+  const cols=columnsFor(currentRows),missing=cols.reduce((sum,col)=>sum+currentRows.filter(row=>row[col]===null||row[col]===undefined||row[col]==="").length,0);
+  const numeric=cols.filter(col=>currentRows.filter(row=>isNumeric(row[col])).length>=Math.max(1,currentRows.length*.6)).length;
+  $("#da-overview").innerHTML=`<h2>Dataset overview</h2><div class="data-summary-grid"><div class="data-summary-card"><span>Rows</span><strong>${currentRows.length}</strong></div><div class="data-summary-card"><span>Columns</span><strong>${cols.length}</strong></div><div class="data-summary-card"><span>Missing values</span><strong>${missing}</strong></div><div class="data-summary-card"><span>Numeric / categorical</span><strong>${numeric} / ${cols.length-numeric}</strong></div></div><p class="m">Column types are detected from the current dataset. Missing values are counted before cleaning.</p>`;
+ };
+ const renderPreview=()=>{
+  if(!currentRows.length){$("#da-preview").innerHTML='<p class="m">Upload a dataset or paste JSON to preview rows.</p>';return}
+  const cols=columnsFor(currentRows),query=$("#da-search").value.trim().toLowerCase();
+  const filtered=currentRows.map((row,index)=>({row,index})).filter(item=>!query||cols.some(col=>String(item.row[col]??"").toLowerCase().includes(query)));
+  const shown=filtered.slice(0,20);
+  $("#da-preview").innerHTML=`<div class="data-preview-table w"><table><thead><tr><th>#</th>${cols.map(col=>`<th>${esc(col)}</th>`).join("")}</tr></thead><tbody>${shown.map(({row,index})=>`<tr><td>${index+1}</td>${cols.map(col=>`<td title="${esc(row[col]??"")}">${esc(row[col]??"—")}</td>`).join("")}</tr>`).join("")}</tbody></table></div><p class="m">Showing ${shown.length} of ${filtered.length} matching rows${filtered.length<currentRows.length?` (${currentRows.length} total)`:""}.</p>`;
+ };
+ const setRows=rows=>{
+  if(!Array.isArray(rows)||rows.some(row=>!row||typeof row!=="object"||Array.isArray(row)))throw new Error("Dataset must be an array of objects.");
+  currentRows=rows;$("#da-json").value=JSON.stringify(rows,null,2);populate();
  };
  $("#da-file").onchange=async()=>{
   const file=$("#da-file").files[0];if(!file)return;
-  const form=new FormData();form.append("file",file);
-  try{const r=await fetch("/analytics/upload",{method:"POST",headers:{Authorization:"Bearer "+tok},body:form});const d=await r.json();if(!r.ok)throw new Error(d.detail||"Upload failed");currentRows=d.rows;$("#da-json").value=JSON.stringify(currentRows,null,2);populate();}catch(e){alert(e.message)}
+  const form=new FormData();form.append("file",file);setDataStatus(`Uploading ${file.name}…`);
+  try{
+   const response=await fetch("/analytics/upload",{method:"POST",headers:{Authorization:"Bearer "+tok},body:form});
+   const data=await response.json();if(!response.ok)throw new Error(data.detail||"Upload failed");
+   setRows(data.rows);setDataStatus(`${data.filename} loaded · ${data.rows.length} rows.`);
+  }catch(error){setDataStatus(error.message,true)}
  };
- const getRows=()=>{const text=$("#da-json").value.trim();if(!text)return currentRows;const v=JSON.parse(text);if(!Array.isArray(v))throw new Error("Dataset JSON must be an array of objects");return v};
- const body=()=>({rows:getRows(),chart_type:$("#da-chart").value,x:$("#da-x").value||null,y:$("#da-y").value||null,group_by:$("#da-group").value||null,drop_missing:$("#da-drop").checked});
- $("#da-run").onclick=async()=>{try{const r=await send("POST","/analytics/analyze",body());const summary=Object.entries(r.summary.columns).map(([name,v])=>`<tr><td>${esc(name)}</td><td>${esc(v.type)}</td><td>${esc(v.count)}</td><td>${esc(v.missing)}</td><td>${esc(v.type==="number"?v.mean:((v.top_values||[])[0]?.value||"—"))}</td></tr>`).join("");
-  $("#da-output").innerHTML=`<h3 style="margin-top:0">${esc(r.chart.type[0].toUpperCase()+r.chart.type.slice(1))} chart</h3><div class="chart-box">${chartSvg(r.chart)}</div><h4>Summary</h4><div class="w"><table><tr><th>Column</th><th>Type</th><th>Count</th><th>Missing</th><th>Mean / Top</th></tr>${summary}</table></div><p class="m">${r.cleaning.cleaned_rows} of ${r.cleaning.original_rows} rows retained · ${r.cleaning.missing_filled} missing values filled</p><p><b>Trend:</b> ${esc(r.trend.available?r.trend.direction+" (slope "+r.trend.slope+")":"Unavailable")}</p>${r.comparison.available?`<p><b>Comparison:</b> ${esc(r.comparison.groups.map(g=>g.name+": "+g.mean).join(" | "))}</p>`:""}`;
- }catch(e){alert(e.message)}};
- const download=async format=>{try{const b=body(),res=await fetch("/analytics/export/"+format,{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify(b)});if(!res.ok)throw new Error("Export failed");const blob=await res.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=format==="csv"?"analytics-report.csv":"analytics-report.json";a.click();URL.revokeObjectURL(url)}catch(e){alert(e.message)}};
+ const getRows=()=>{
+  const text=$("#da-json").value.trim(),rows=text?JSON.parse(text):currentRows;
+  if(!Array.isArray(rows)||rows.some(row=>!row||typeof row!=="object"||Array.isArray(row)))throw new Error("Dataset JSON must be an array of objects.");
+  return rows;
+ };
+ const body=(rows=getRows())=>{
+  const chart=$("#da-chart").value;
+  return {rows,chart_type:chart==="donut"?"pie":chart,x:$("#da-x").value||null,y:$("#da-y").value||null,group_by:$("#da-group").value||null,drop_missing:$("#da-drop").checked};
+ };
+ $("#da-json").oninput=()=>{
+  try{const rows=getRows();currentRows=rows;populate();setDataStatus(`${rows.length} rows ready for analysis.`)}
+  catch(error){setDataStatus(error.message,true)}
+ };
+ $("#da-search").oninput=renderPreview;
+ $("#da-run").onclick=async()=>{
+  try{
+   const rawRows=getRows(),r=await send("POST","/analytics/analyze",body(rawRows)),chart={...r.chart,type:$("#da-chart").value==="donut"?"donut":r.chart.type};
+   if((chart.type==="pie"||chart.type==="donut")&&chart.labels.length>8){
+    const values=chart.datasets[0].values,entries=chart.labels.map((label,index)=>({label,value:Number(values[index]||0)})).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value));
+    const kept=entries.slice(0,7),other=entries.slice(7);
+    chart.labels=kept.map(item=>item.label);chart.datasets=[{...chart.datasets[0],values:kept.map(item=>item.value)}];
+    if(other.length){chart.labels.push("Other");chart.datasets[0].values.push(other.reduce((sum,item)=>sum+item.value,0))}
+   }
+   $("#da-chart-download").disabled=false;
+   const summary=Object.entries(r.summary.columns).map(([name,value])=>{
+    const details=value.type==="number"?`Min ${value.min} · Max ${value.max} · Mean ${value.mean} · Median ${value.median} · Sum ${value.sum}`:`${value.unique} unique · Top: ${(value.top_values||[]).slice(0,3).map(item=>`${item.value} (${item.count})`).join(", ")||"—"}`;
+    const missing=rawRows.filter(row=>row[name]===null||row[name]===undefined||row[name]==="").length;
+    return `<tr><td>${esc(name)}</td><td>${esc(value.type==="number"?"Numeric":"Categorical")}</td><td>${value.count}</td><td>${missing}</td><td>${esc(details)}</td></tr>`;
+   }).join("");
+   const colors=["#6366F1","#10B981","#F59E0B","#EF4444","#8B5CF6","#38BDF8"];
+   const legend=(chart.type==="pie"||chart.type==="donut")?`<div class="chart-legend">${chart.labels.map((label,index)=>`<span><i style="background:${colors[index%colors.length]}"></i>${esc(label)} · ${esc(chart.datasets[0].values[index])}</span>`).join("")}</div>`:"";
+   $("#da-output").innerHTML=`<div class="data-section-header"><h2>${esc(chart.type[0].toUpperCase()+chart.type.slice(1))} chart</h2></div><div class="data-chart-container">${chartSvg(chart)}</div>${legend}<p class="m">${r.cleaning.cleaned_rows} of ${r.cleaning.original_rows} rows retained · ${r.cleaning.removed_rows} removed · ${r.cleaning.missing_filled} missing values filled. ${chart.type==="pie"||chart.type==="donut"?"Categories are grouped to the seven most common values plus Other when needed.":""}</p><h2 style="margin-top:18px">Column statistics</h2><div class="w"><table><thead><tr><th>Column</th><th>Detected type</th><th>Values</th><th>Raw missing</th><th>Statistics</th></tr></thead><tbody>${summary}</tbody></table></div><p><b>Trend:</b> ${esc(r.trend.available?r.trend.direction+" (slope "+r.trend.slope+")":"Unavailable")}</p>${r.comparison.available?`<p><b>Comparison:</b> ${esc(r.comparison.groups.map(group=>group.name+": "+group.mean).join(" | "))}</p>`:""}`;
+   setDataStatus("Analysis complete.");
+  }catch(error){setDataStatus(error.message,true)}
+ };
+ const download=async format=>{
+  try{
+   const response=await fetch("/analytics/export/"+format,{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify(body())});
+   if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.detail||"Export failed")}
+   const blob=await response.blob(),url=URL.createObjectURL(blob),anchor=document.createElement("a");anchor.href=url;anchor.download=format==="csv"?"analytics-report.csv":"analytics-report.json";anchor.click();URL.revokeObjectURL(url);
+   setDataStatus(`${format.toUpperCase()} export downloaded.`);
+  }catch(error){setDataStatus(error.message,true)}
+ };
  $("#da-csv").onclick=()=>download("csv");$("#da-json-export").onclick=()=>download("json");
+ $("#da-chart-download").onclick=()=>{
+  const svg=$("#da-output .chart-svg");if(!svg)return;
+  const serialized=new XMLSerializer().serializeToString(svg),blob=new Blob([serialized],{type:"image/svg+xml;charset=utf-8"}),url=URL.createObjectURL(blob),anchor=document.createElement("a");
+  anchor.href=url;anchor.download="analytics-chart.svg";anchor.click();URL.revokeObjectURL(url);
+ };
 }
 async function vClients(){
  const [clients,depts]=await Promise.all([api("/clients"),api("/departments")]);
@@ -218,7 +785,7 @@ async function vClients(){
  table(clients,[["Client",c=>esc(c.name)],["Department",c=>esc(deptNames[c.department_id]||"")],["Industry",c=>esc(c.industry)],["Contact",c=>esc(c.contact_name)],["Email",c=>esc(c.contact_email)],["Phone",c=>esc(c.phone)],["Location",c=>esc(c.location)],["Tier",c=>esc(c.account_tier)],["Status",c=>esc(c.status)],["Notes",c=>esc(c.notes)]]);
 }
 async function vOpt(){
- const [stats,history]=await Promise.all([api("/optimization/analytics"),api("/optimization/history")]);
+ const [stats,history,availableProviders]=await Promise.all([api("/optimization/analytics"),api("/optimization/history"),api("/ai/providers")]);
  const kpis=[
   ["Optimized prompts",stats.total_prompts_optimized],
   ["Tokens saved",stats.total_tokens_saved],
@@ -231,7 +798,10 @@ async function vOpt(){
  ];
  const deptTable=(MGR||ME.roles.includes("department_head"))?table(stats.by_department,[["Department",d=>esc(d.department)],["Attempts",d=>d.attempts],["Tokens saved",d=>d.tokens_saved]]):"";
  const employeeTable=table(stats.by_employee,[["Employee",e=>esc(e.name)+` <span class="m">${esc(e.employee_code)}</span>`],["Attempts",e=>e.attempts],["Tokens saved",e=>e.tokens_saved]]);
- $("#main").innerHTML=`<div class="optimization-grid">${kpis.map(([label,value])=>`<div class="optimization-kpi"><span class="m">${label}</span><b>${esc(value)}</b></div>`).join("")}</div>
+ $("#main").innerHTML=`<div class="page-heading"><div><h1>Prompt Optimization</h1><p>Compare prompt versions, review token savings, and track verification status.</p></div></div>
+ <div class="optimization-workspace"><section class="optimization-input"><h2>Original prompt</h2><p class="m">Choose a model or let the platform select one, then optimize and verify the prompt.</p><label class="data-field">Model<select id="opt-provider"><option value="auto">Auto-select by prompt complexity</option>${availableProviders.map(provider=>`<option value="${esc(provider.name)}">${esc(provider.name)} · ${esc(provider.model)}</option>`).join("")}</select></label><textarea id="opt-source" aria-label="Original prompt" placeholder="Paste or write a prompt to optimize…"></textarea><div class="optimization-workspace-actions"><button id="opt-run" type="button" disabled>Optimize prompt</button><span id="opt-spinner" class="spinner" hidden></span></div></section>
+ <section class="optimization-output"><h2>Optimized prompt</h2><p class="m">You can edit or copy the result. Any edit invalidates its verification.</p><textarea id="opt-result" aria-label="Optimized prompt" placeholder="Your verified optimized prompt will appear here…"></textarea><div class="optimization-workspace-actions"><button id="opt-copy" type="button" disabled>Copy optimized prompt</button><span id="opt-verify" class="optimization-verify" role="status" aria-live="polite">Not yet optimized or verified.</span></div><div id="opt-metrics" class="optimization-output-meta" aria-live="polite"></div></section></div>
+ <h2 class="optimization-analytics-heading">Optimization analytics</h2><div class="optimization-grid">${kpis.map(([label,value])=>`<div class="optimization-kpi"><span class="m">${label}</span><b>${esc(value)}</b></div>`).join("")}</div>
  <p class="m">Optimizer API usage: ${stats.optimization_model_usage.input_tokens} input + ${stats.optimization_model_usage.output_tokens} output tokens (${esc(stats.optimization_model_usage.accuracy)}).</p>
  <div class="c" style="margin-top:12px"><b>Most used method:</b> ${esc(stats.most_used_method||"—")} <span class="m">· ${stats.total_original_input_tokens} original tokens / ${stats.total_optimized_input_tokens} optimized tokens</span></div>
  ${deptTable?`<h3>Department savings</h3>${deptTable}`:""}<h3>Employee savings</h3>${employeeTable}
@@ -239,6 +809,51 @@ async function vOpt(){
  table(history,[["Time",r=>T(r.created_at)],["Status",r=>esc(r.optimization_status)],["Method",r=>esc(r.optimization_method)],["Prompt tokens",r=>`${r.original_token_count} → ${r.optimized_token_count} (${esc(r.count_accuracy)})`],["Optimizer API tokens",r=>r.optimization_usage?`${r.optimization_usage.input_tokens} in + ${r.optimization_usage.output_tokens} out (${esc(r.optimization_usage.accuracy)})`:"—"],["Saved",r=>`${r.tokens_saved} (${Number(r.savings_percentage).toFixed(1)}%)`],
  ["Original prompt",r=>`<details><summary>${esc(r.original_prompt.slice(0,80))}${r.original_prompt.length>80?"…":""}</summary><pre>${esc(r.original_prompt)}</pre></details>`],
  ["Optimized prompt",r=>`<details><summary>${esc(r.optimized_prompt.slice(0,80))}${r.optimized_prompt.length>80?"…":""}</summary><pre>${esc(r.optimized_prompt)}</pre></details>`]]);
+ let generation=0,verificationToken=null,verificationProvider=null;
+ const source=$("#opt-source"),resultField=$("#opt-result"),run=$("#opt-run"),copy=$("#opt-copy"),status=$("#opt-verify"),spinner=$("#opt-spinner");
+ const setStatus=(message,tone="")=>{status.textContent=message;status.className=`optimization-verify${tone?" "+tone:""}`};
+ const updateRun=()=>{run.disabled=!source.value.trim()};
+ const invalidate=(reason,clearResult=false)=>{
+  generation++;verificationToken=null;verificationProvider=null;$("#opt-metrics").innerHTML="";
+  if(clearResult)resultField.value="";
+  copy.disabled=!resultField.value.trim();run.textContent="Optimize prompt";
+  setStatus(reason,"BLOCK");updateRun();
+ };
+ source.oninput=()=>invalidate(source.value.trim()?"Prompt changed. Optimize it to generate a fresh verified result.":"Enter an original prompt to begin.",true);
+ $("#opt-provider").onchange=()=>invalidate("Model selection changed. Optimize again to verify with the selected model.",true);
+ resultField.oninput=()=>{
+  verificationToken=null;verificationProvider=null;copy.disabled=!resultField.value.trim();run.textContent="Retry optimization";
+  setStatus(resultField.value.trim()?"Edited result is not verified. Retry optimization to get a new verified result.":"Optimized prompt cleared; no result is verified.","BLOCK");
+ };
+ run.onclick=async()=>{
+  const version=++generation,prompt=source.value,providerMode=$("#opt-provider").value;
+  if(!prompt.trim())return;
+  verificationToken=null;verificationProvider=null;run.disabled=true;$("#opt-provider").disabled=true;spinner.hidden=false;setStatus("Optimizing and verifying prompt…");
+  try{
+   const output=await send("POST","/optimization/optimize",{prompt,method:"semantic",provider:providerMode});
+   if(version!==generation)return;
+   const count=(value)=>Number(value||0).toLocaleString();
+   $("#opt-metrics").innerHTML=`<span>Original: ${count(output.original_token_count)} tokens</span><span>Optimized: ${count(output.optimized_token_count)} tokens</span><span>Saved: ${count(output.tokens_saved)} (${Number(output.savings_percentage||0).toFixed(1)}%)</span><span>Method: ${esc(output.optimization_method||"—")}</span><span>Count: ${esc(output.count_accuracy||"estimated")}</span>`;
+   if(["optimized","already_optimized","corrected"].includes(output.status)&&output.verification_token){
+    resultField.value=output.optimized_prompt||"";verificationToken=output.verification_token;verificationProvider=output.selected_provider||providerMode;
+    const chosen=availableProviders.find(provider=>provider.name===verificationProvider);
+    setStatus(`Verified${chosen?` · ${chosen.name} / ${chosen.model}`:""} · ${output.status==="corrected"?"corrected without token savings":output.status==="already_optimized"?"already optimized":"optimization complete"}`,"ALLOW");
+    copy.disabled=!resultField.value.trim();run.textContent="Optimize again";
+   }else{
+    resultField.value=output.optimized_prompt||"";verificationToken=null;copy.disabled=!resultField.value.trim();
+    run.textContent="Retry optimization";setStatus(output.message||"Optimization could not be verified. Retry or revise the original prompt.","BLOCK");
+   }
+  }catch(error){
+   if(version===generation){verificationToken=null;setStatus(`Optimization failed: ${error.message}`,"BLOCK")}
+  }finally{
+   if(version===generation){run.disabled=!source.value.trim();$("#opt-provider").disabled=false;spinner.hidden=true}
+  }
+ };
+ copy.onclick=async()=>{
+  if(!resultField.value.trim())return;
+  try{await navigator.clipboard.writeText(resultField.value);setStatus(verificationToken?"Verified prompt copied.":"Unverified edited prompt copied.",verificationToken?"ALLOW":"")}
+  catch(error){setStatus(`Could not copy prompt: ${error.message}`,"BLOCK")}
+ };
 }
 async function vHist(){const cl=await api("/clients");$("#main").innerHTML=`<div class="c">${STAFF?`<select id="fu"><option value="">All employees</option>${Object.entries(names).map(([i,n])=>`<option value="${i}">${esc(n)}</option>`).join("")}</select> `:""}<select id="fc"><option value="">All clients</option>${cl.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></div><div id="res"></div><div id="det"></div>`;
  const cn=Object.fromEntries(cl.map(c=>[c.id,c.name]));
