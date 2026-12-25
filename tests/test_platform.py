@@ -561,6 +561,39 @@ def test_default_optimizer_uses_semantic_provider_only_after_governance(env, mon
     assert calls == []
 
 
+def test_semantic_optimization_explains_governance_denial(env, monkeypatch):
+    from types import SimpleNamespace
+
+    client, login = env
+    monkeypatch.setattr(
+        "app.main._optimization_provider",
+        lambda *_args, **_kwargs: SimpleNamespace(name="gemini"),
+    )
+    monkeypatch.setattr(
+        "app.main.evaluate",
+        lambda *_args, **_kwargs: {
+            "level": "block",
+            "checks": [
+                {"check": "5_topic", "result": "block", "detail": "out of scope"},
+                {"check": "6a_prompt_security", "result": "review", "detail": "flagged"},
+            ],
+        },
+    )
+    response = client.post(
+        "/optimization/optimize",
+        json={"prompt": "Explain a general topic.", "method": "semantic"},
+        headers=login("hr.emp01@company.test"),
+    )
+
+    assert response.status_code == 403
+    assert response.json()["detail"] == (
+        "Semantic optimization was stopped by company governance "
+        "(department work scope; prompt-security screening); the prompt was not sent "
+        "to gemini. Rephrase it to meet your role, department, client, and security "
+        "policies, or contact your administrator if you believe this is incorrect."
+    )
+
+
 def test_semantic_correction_is_kept_without_token_savings(env, monkeypatch):
     from app.optimization.tokenizer import TokenCount
 

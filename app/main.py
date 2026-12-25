@@ -449,9 +449,30 @@ def optimize(body: OptimizationRequest, u: User = Depends(current_user), db: Ses
             db, u, body.prompt, None, provider.name, allow_external_classifier=False
         )
         if checks["level"] != "ok":
+            check_guidance = {
+                "1_authentication": "account status",
+                "2_department": "department assignment",
+                "3_role": "role authorization",
+                "4_client": "client access",
+                "5_topic": "department work scope",
+                "6_confidential": "confidential-data policy",
+                "6a_prompt_security": "prompt-security screening",
+                "6b_web_search_policy": "web-search policy",
+                "7_provider": "model authorization",
+                "8_daily_limit": "daily prompt limit",
+            }
+            failed_checks = [
+                check_guidance.get(check["check"], "company policy")
+                for check in checks["checks"]
+                if check["result"] != "ok"
+            ]
+            reasons = "; ".join(dict.fromkeys(failed_checks)) or "company policy"
             raise HTTPException(
                 403,
-                f"Company governance checks did not allow semantic optimization; the prompt was not sent to {provider.name}.",
+                f"Semantic optimization was stopped by company governance ({reasons}); "
+                f"the prompt was not sent to {provider.name}. Rephrase it to meet your "
+                "role, department, client, and security policies, or contact your administrator "
+                "if you believe this is incorrect.",
             )
         semantic_rewriter, semantic_verifier = _semantic_optimization_callbacks(provider, semantic_usage)
 

@@ -3,6 +3,7 @@
 *.sqlite
 *.sqlite3
 seed_credentials.csv
+locust-test/results/
 venv/
 .venv/
 __pycache__/

@@ -184,6 +184,70 @@ pre{overflow:auto;white-space:pre-wrap;background:var(--s);padding:10px;border:1
 .optimization-verify.ALLOW{color:var(--ok)}.optimization-verify.BLOCK{color:var(--bad)}
 .optimization-workspace-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .optimization-analytics-heading{margin-top:24px}
+.workspace-stack{display:grid;gap:14px}
+.metric-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.metric-card{min-width:0;padding:13px 15px;background:var(--p);border:1px solid var(--l);border-radius:11px}
+.metric-card span{display:block;color:var(--m);font-size:11px;font-weight:600}
+.metric-card strong{display:block;margin-top:5px;font-size:21px;line-height:1.2;font-variant-numeric:tabular-nums}
+.metric-card small{display:block;margin-top:5px;color:var(--m);font-size:10px}
+.filter-bar{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:12px;background:var(--p);border:1px solid var(--l);border-radius:11px}
+.filter-bar input{flex:1 1 200px;min-width:150px}
+.filter-bar select{flex:0 1 190px}
+.filter-bar label{display:grid;gap:5px;color:var(--m);font-size:10px;font-weight:600}
+.content-panel{min-width:0;padding:15px;background:var(--p);border:1px solid var(--l);border-radius:12px}
+.content-panel h2,.content-panel h3{margin:0;font-size:14px}
+.content-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.content-panel-heading p{margin:4px 0 0;color:var(--m);font-size:11px}
+.empty-state{padding:24px 16px;border:1px dashed #354455;border-radius:10px;color:var(--m);text-align:center;font-size:12px}
+.empty-state strong{display:block;margin-bottom:4px;color:var(--ink);font-size:13px}
+.monitoring-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:14px}
+.severity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.severity-card{padding:12px;background:var(--s);border:1px solid var(--l);border-radius:10px}
+.severity-card span{display:block;color:var(--m);font-size:10px;text-transform:capitalize}
+.severity-card strong{display:block;margin-top:5px;font-size:21px;font-variant-numeric:tabular-nums}
+.severity-card.high strong{color:var(--bad)}.severity-card.medium strong{color:var(--warn)}.severity-card.low strong{color:var(--ok)}
+.activity-bars{display:grid;gap:11px}
+.activity-bar-row{display:grid;grid-template-columns:minmax(90px,130px) minmax(0,1fr) 42px;align-items:center;gap:9px;font-size:11px}
+.activity-bar-label{overflow:hidden;color:var(--ink);text-overflow:ellipsis;white-space:nowrap}
+.activity-bar-track{height:8px;overflow:hidden;border-radius:99px;background:#202B36}
+.activity-bar-track span{display:block;height:100%;border-radius:inherit;background:var(--acc)}
+.activity-bar-value{color:var(--m);text-align:right;font-variant-numeric:tabular-nums}
+.event-list{display:grid}
+.event-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:11px 0;border-top:1px solid var(--l)}
+.event-item:first-child{border-top:0}
+.event-item-main{min-width:0}
+.event-item-title{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:11px}
+.event-item-detail{margin-top:4px;overflow-wrap:anywhere;color:var(--m);font-size:11px}
+.event-item-time{color:var(--m);font-size:10px;white-space:nowrap}
+.decision-prompt{max-width:380px;color:var(--m);font-size:11px}
+.decision-prompt summary{cursor:pointer;color:#A5B4FC}
+.decision-prompt p{max-height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.review-list{display:grid;gap:10px}
+.review-item{min-width:0;padding:15px;background:var(--p);border:1px solid var(--l);border-radius:12px}
+.review-item-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.review-item-header strong{font-size:12px}
+.review-item time{color:var(--m);font-size:10px}
+.review-prompt{margin:12px 0;padding:12px;border:1px solid var(--l);border-radius:9px;background:var(--s);white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.review-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.review-actions textarea{flex:1 1 260px;min-height:44px;margin:0}
+.review-approve{border-color:rgba(16,185,129,.45);color:#6EE7B7}
+.review-reject{border-color:rgba(239,68,68,.4);color:#FCA5A5}
+.policy-grid,.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.policy-panel,.settings-panel{min-width:0;padding:16px;background:var(--p);border:1px solid var(--l);border-radius:12px}
+.policy-panel h2,.settings-panel h2{margin:0;font-size:14px}
+.policy-panel textarea{min-height:200px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px}
+.policy-panel select{width:100%;margin:12px 0}
+.policy-panel details{margin-top:12px}
+.policy-panel summary{cursor:pointer}
+.management-panel{margin-bottom:14px;padding:16px;background:var(--p);border:1px solid var(--l);border-radius:12px}
+.management-panel h2{margin:0 0 5px;font-size:14px}
+.management-panel>p{margin:0 0 12px;color:var(--m);font-size:11px}
+.management-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.management-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:20px 0 10px}
+.management-title h2{margin:0;font-size:15px}
+.settings-kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:9px 14px;margin:14px 0;font-size:12px}
+.settings-kv dt{color:var(--m)}.settings-kv dd{min-width:0;margin:0;overflow-wrap:anywhere}
+.notice-panel{padding:12px;border:1px solid #354455;border-radius:9px;background:var(--s);color:var(--m);font-size:11px}
 .sidebar-backdrop{display:none}
 @media(max-width:900px){
  .app-shell,.app-shell.sidebar-collapsed{display:block}
@@ -206,6 +270,7 @@ pre{overflow:auto;white-space:pre-wrap;background:var(--s);padding:10px;border:1
  .chat-history-list{display:flex;overflow:auto}
  .chat-history-item{flex:0 0 190px}
  .optimization-workspace{grid-template-columns:minmax(0,1fr)}
+ .monitoring-grid,.policy-grid,.settings-grid{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:560px){
  main{padding:16px 14px 28px}
@@ -217,6 +282,10 @@ pre{overflow:auto;white-space:pre-wrap;background:var(--s);padding:10px;border:1
  .data-control-grid{grid-template-columns:1fr}
  .data-section-header{align-items:flex-start;flex-direction:column}
  .data-section-header input{max-width:none;width:100%}
+ .severity-grid{grid-template-columns:1fr}
+ .event-item{grid-template-columns:minmax(0,1fr)}
+ .event-item-time{order:-1}
+ .settings-kv{grid-template-columns:1fr;gap:3px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style></head><body>
@@ -252,6 +321,9 @@ async function api(p,o={}){const h={Authorization:"Bearer "+tok};if(o.json)h["Co
  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(typeof d.detail=="string"?d.detail:JSON.stringify(d.detail||d));return d}
 const send=(m,p,j)=>api(p,{method:m,json:j});
 function table(rows,cols){return rows.length?`<div class="w"><table><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr>${rows.map(r=>`<tr>${cols.map(c=>`<td>${c[1](r)}</td>`).join("")}</tr>`).join("")}</table></div>`:`<p class="m">Nothing here yet.</p>`}
+function pageHeading(title,description){return `<div class="page-heading"><div><h1>${esc(title)}</h1><p>${esc(description)}</p></div></div>`}
+function metricCards(items){return `<div class="metric-cards">${items.map(item=>`<div class="metric-card"><span>${esc(item[0])}</span><strong>${esc(item[1])}</strong>${item[2]?`<small>${esc(item[2])}</small>`:""}</div>`).join("")}</div>`}
+function emptyState(title,description){return `<div class="empty-state"><strong>${esc(title)}</strong>${esc(description)}</div>`}
 function markdown(text){
   const source=String(text??"");
   const blocks=[];
@@ -281,11 +353,10 @@ const navIcons={
  settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a8 8 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.1a8 8 0 0 1 0 1.8z"/>'
 };
 const navIcon=name=>`<svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">${navIcons[name]}</svg>`;
-function plannedPage(title,phase){$("#main").innerHTML=`<section class="c"><h2 style="margin-top:0">${esc(title)}</h2><p class="m">This page is scheduled for Phase ${phase} of the approved redesign. Existing features remain available from the other navigation items.</p></section>`}
 $("#lf").onsubmit=async e=>{e.preventDefault();const r=await fetch("/auth/login",{method:"POST",body:new URLSearchParams({username:$("#em").value,password:$("#pw").value})});const d=await r.json();
  if(!r.ok){$("#err").textContent=typeof d.detail=="string"?d.detail:"Login failed";return}tok=sessionStorage.tok=d.access_token;$("#pw").value="";start()};
-function signout(){releaseMediaUrls();sessionStorage.removeItem("tok");tok=null;$("#app").hidden=true;$("#login").hidden=false}$("#out").onclick=signout;
-async function start(){try{ME=await api("/me")}catch(e){return}MGR=ME.roles.includes("manager");STAFF=MGR||ME.roles.includes("department_head");
+function signout(){releaseMediaUrls();sessionStorage.removeItem("tok");tok=null;ME=null;conv=null;names={};STAFF=false;MGR=false;$("#app").hidden=true;$("#login").hidden=false}$("#out").onclick=signout;
+async function start(){try{ME=await api("/me")}catch(e){return}MGR=ME.roles.includes("manager");STAFF=MGR||ME.roles.includes("department_head");names={};
  for(const u of await api("/users"))names[u.id]=u.full_name+" ("+u.employee_code+")";
  $("#login").hidden=true;$("#app").hidden=false;
  const role=ME.roles[0].replace(/_/g," ").replace(/\b\w/g,c=>c.toUpperCase());
@@ -296,7 +367,7 @@ async function start(){try{ME=await api("/me")}catch(e){return}MGR=ME.roles.incl
   {title:"MONITORING",items:[["history","Prompt History","history",vHist],["decisions","Decisions","decisions",vDec],["alerts","Security Alerts","alerts",vAlerts,true],["reviews","Reviews","reviews",vRev,true]]},
   {title:"INTELLIGENCE",items:[["optimization","Prompt Optimization","optimize",vOpt],["analytics","Usage Analytics","analytics",vAna,true]]},
   {title:"MANAGEMENT",items:[["clients","Clients","clients",vClients],["people","People & Departments","people",vAdmin,true],["policy","Policies","policy",vPol,true]]},
-  {title:"SYSTEM",items:[["settings","Settings","settings",()=>plannedPage("Settings",5)]]}
+  {title:"SYSTEM",items:[["settings","Settings","settings",vSettings]]}
  ].map(section=>({...section,items:section.items.filter(item=>!item[4]||STAFF)})).filter(section=>section.items.length);
  const tabs=sections.flatMap(section=>section.items.map(item=>({key:item[0],label:item[1],icon:item[2],view:item[3]})));
  $("#nav").innerHTML=sections.map(section=>`<section class="nav-section"><div class="nav-section-title">${section.title}</div>${section.items.map(item=>`<button class="nav-item" type="button" data-tab="${item[0]}" title="${item[1]}">${navIcon(item[2])}<span class="nav-label">${item[1]}</span></button>`).join("")}</section>`).join("");
@@ -781,8 +852,18 @@ async function vData(){
 async function vClients(){
  const [clients,depts]=await Promise.all([api("/clients"),api("/departments")]);
  const deptNames=Object.fromEntries(depts.map(d=>[d.id,d.name]));
- $("#main").innerHTML=`<div class="c"><b>Client directory</b><p class="m">Profiles are fictional demo data. Your department and role determine which clients you can view.</p></div>`+
- table(clients,[["Client",c=>esc(c.name)],["Department",c=>esc(deptNames[c.department_id]||"")],["Industry",c=>esc(c.industry)],["Contact",c=>esc(c.contact_name)],["Email",c=>esc(c.contact_email)],["Phone",c=>esc(c.phone)],["Location",c=>esc(c.location)],["Tier",c=>esc(c.account_tier)],["Status",c=>esc(c.status)],["Notes",c=>esc(c.notes)]]);
+ const render=filter=>{
+  const query=filter.trim().toLowerCase();
+  const rows=clients.filter(client=>[
+   client.name,deptNames[client.department_id],client.industry,client.contact_name,client.contact_email,
+   client.location,client.account_tier,client.status
+  ].some(value=>String(value||"").toLowerCase().includes(query)));
+  $("#client-results").innerHTML=rows.length?table(rows,[["Client",c=>esc(c.name)],["Department",c=>esc(deptNames[c.department_id]||"")],["Industry",c=>esc(c.industry)],["Contact",c=>esc(c.contact_name)],["Email",c=>esc(c.contact_email)],["Phone",c=>esc(c.phone)],["Location",c=>esc(c.location)],["Tier",c=>esc(c.account_tier)],["Status",c=>badge(c.status)],["Notes",c=>esc(c.notes)]]):emptyState("No matching clients","Try another name, department, industry, or status.");
+ };
+ $("#main").innerHTML=pageHeading("Clients","Browse client profiles available to your role and department.")+
+ metricCards([["Available clients",clients.length],["Departments",new Set(clients.map(client=>client.department_id)).size],["Active accounts",clients.filter(client=>String(client.status).toLowerCase()==="active").length]])+
+ `<section class="content-panel"><div class="content-panel-heading"><div><h2>Client directory</h2><p>Profiles are fictional demo data and remain scoped to your existing access.</p></div></div><div class="filter-bar"><input id="client-search" type="search" placeholder="Search clients, department, industry…" aria-label="Search clients"></div><div id="client-results" style="margin-top:12px"></div></section>`;
+ $("#client-search").oninput=()=>render($("#client-search").value);render("");
 }
 async function vOpt(){
  const [stats,history,availableProviders]=await Promise.all([api("/optimization/analytics"),api("/optimization/history"),api("/ai/providers")]);
@@ -855,46 +936,179 @@ async function vOpt(){
   catch(error){setStatus(`Could not copy prompt: ${error.message}`,"BLOCK")}
  };
 }
-async function vHist(){const cl=await api("/clients");$("#main").innerHTML=`<div class="c">${STAFF?`<select id="fu"><option value="">All employees</option>${Object.entries(names).map(([i,n])=>`<option value="${i}">${esc(n)}</option>`).join("")}</select> `:""}<select id="fc"><option value="">All clients</option>${cl.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></div><div id="res"></div><div id="det"></div>`;
- const cn=Object.fromEntries(cl.map(c=>[c.id,c.name]));
- async function load(){const q=new URLSearchParams();if($("#fu")?.value)q.set("user_id",$("#fu").value);if($("#fc").value)q.set("client_id",$("#fc").value);const rows=await api("/conversations?"+q);
-  $("#res").innerHTML=table(rows,[["Started",r=>T(r.created_at)],["Employee",r=>nm(r.user_id)],["Client",r=>esc(cn[r.client_id]||"—")],["Messages",r=>r.messages],["",r=>`<button data-open="${esc(r.id)}">Open</button>`]])}
- $("#main").onchange=load;load();
- $("#main").onclick=async e=>{const b=e.target.closest("[data-open]");if(!b)return;const d=await api("/conversations/"+b.dataset.open);$("#det").innerHTML=`<div class="c"><b>Conversation</b> <span class="m">${T(d.created_at)} · ${nm(d.user_id)}</span>${d.history.map(m=>`<div class="${m.role=="user"?"u":""}" style="margin-top:8px"><span class="m">${m.role} · in ${m.input_tokens} / out ${m.output_tokens} tokens</span><br>${esc(m.content)}</div>`).join("")}</div>`}}
-async function vDec(){$("#main").innerHTML=`<div class="c"><select id="fd"><option value="">All decisions</option><option>ALLOW</option><option>BLOCK</option><option>REVIEW</option></select></div><div id="res"></div>`;
- async function load(){const rows=await api("/decisions"+($("#fd").value?"?decision="+$("#fd").value:""));$("#res").innerHTML=table(rows,[["Time",r=>T(r.created_at)],["Employee",r=>nm(r.user_id)],["Decision",r=>badge(r.decision)],["Topic",r=>esc(r.topic||"")],["Prompt",r=>esc(r.prompt.slice(0,110))],["Why",r=>esc((r.reasons||[]).join(" | ").slice(0,160))]])}
- $("#fd").onchange=load;load()}
-async function vAlerts(){const al=await api("/alerts");$("#main").innerHTML=table(al,[["Time",r=>T(r.created_at)],["Severity",r=>badge(r.severity)],["Employee",r=>nm(r.user_id)],["Type",r=>esc(r.kind)],["Detail",r=>esc(r.detail)],["",r=>`<button data-res="${r.id}">Resolve</button>`]]);
- $("#main").onclick=async e=>{const b=e.target.closest("[data-res]");if(b){await send("POST",`/alerts/${b.dataset.res}/resolve`);run(vAlerts)}}}
-async function vRev(){const rv=await api("/reviews");$("#main").innerHTML=table(rv,[["Time",r=>T(r.created_at)],["Employee",r=>nm(r.user_id)],["Held prompt",r=>esc(r.prompt)],["",r=>`<button data-a="${r.id}">Approve</button> <button data-r="${r.id}">Reject</button>`]]);
- $("#main").onclick=async e=>{const a=e.target.closest("[data-a]"),r=e.target.closest("[data-r]");if(!a&&!r)return;const note=prompt("Optional note for the audit log:")||null;try{await send("POST",`/reviews/${(a||r).dataset[a?"a":"r"]}/${a?"approve":"reject"}`,{note})}catch(x){alert(x.message)}run(vRev)}}
-async function vAna(){const ds=await api("/departments");$("#main").innerHTML=`<div class="c"><select id="dp">${ds.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join("")}</select></div><div id="res"></div>`;
- async function load(){const a=await api(`/departments/${$("#dp").value}/analytics`),mx=Math.max(1,...a.by_employee.map(e=>e.prompts));
-  $("#res").innerHTML=`<div class="c">${["ALLOW","REVIEW","BLOCK"].map(k=>`${badge(k)} <b>${a.decisions[k]||0}</b> &nbsp;`).join("")}<br><span class="m">Tokens: ${a.input_tokens} in / ${a.output_tokens} out · open alerts: ${a.open_alerts}</span></div>`+
-  table(a.by_employee,[["Employee",e=>esc(e.name)+` <span class="m">${esc(e.employee_code)}</span>`],["Prompts",e=>e.prompts],["",e=>`<div class="bar" style="width:${e.prompts/mx*100}%"></div>`]])+table(a.by_day,[["Day",d=>d.day],["Prompts",d=>d.prompts]])+
-  (MGR?`<h3>Company summary</h3>`+table((await api("/reports/summary")).decisions,[["Department",d=>esc(d.department)],["Decision",d=>badge(d.decision)],["Count",d=>d.count]]):"")}
- $("#dp").onchange=load;load()}
-async function vPol(){const ds=await api("/departments");$("#main").innerHTML=(MGR?`<div class="c"><b>Global policy</b> <span class="m">(applies to everyone)</span><textarea id="gp" rows="9"></textarea><button id="sg">Save global policy</button></div>`:"")+
- `<div class="c"><b>Department policy</b> <span class="m">(may only be stricter than global)</span><br><select id="dp">${ds.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join("")}</select><textarea id="dpt" rows="6"></textarea><button id="sd2">Save department policy</button><details><summary class="m">Effective policy</summary><pre id="eff"></pre></details></div>`;
- if(MGR){$("#gp").value=JSON.stringify(await api("/admin/policy/global"),null,2);$("#sg").onclick=async()=>{try{await send("PUT","/admin/policy/global",JSON.parse($("#gp").value));alert("Saved")}catch(e){alert(e.message)}}}
- async function load(){const p=await api(`/departments/${$("#dp").value}/policy`);$("#dpt").value=JSON.stringify(p.department_settings,null,2);$("#eff").textContent=JSON.stringify(p.effective,null,2)}
- $("#dp").onchange=load;load();$("#sd2").onclick=async()=>{try{await send("PUT",`/departments/${$("#dp").value}/policy`,JSON.parse($("#dpt").value));alert("Saved");load()}catch(e){alert(e.message)}}}
+async function vHist(){
+ const clients=await api("/clients"),clientNames=Object.fromEntries(clients.map(client=>[client.id,client.name]));
+ let conversations=[];
+ $("#main").innerHTML=pageHeading("Prompt History","Review authorized conversations and open their saved message history.")+
+ `<div class="filter-bar">${STAFF?`<label>Employee<select id="history-user"><option value="">All employees</option>${Object.entries(names).map(([id,name])=>`<option value="${esc(id)}">${esc(name)}</option>`).join("")}</select></label>`:""}<label>Client<select id="history-client"><option value="">All clients</option>${clients.map(client=>`<option value="${client.id}">${esc(client.name)}</option>`).join("")}</select></label><input id="history-search" type="search" placeholder="Search employee, client, or conversation…" aria-label="Search conversations"></div>
+ <p id="history-error" class="BLOCK" role="status" aria-live="polite"></p><section class="content-panel"><div class="content-panel-heading"><div><h2>Conversations</h2><p>Results are limited to the conversations visible to your account.</p></div></div><div id="history-results"></div></section><div id="history-detail"></div>`;
+ function render(){
+  const text=$("#history-search").value.trim().toLowerCase();
+  const rows=conversations.filter(row=>[names[row.user_id],clientNames[row.client_id],row.created_at,row.id].some(value=>String(value||"").toLowerCase().includes(text)));
+  $("#history-results").innerHTML=rows.length?table(rows,[["Started",row=>T(row.created_at)],["Employee",row=>nm(row.user_id)],["Client",row=>esc(clientNames[row.client_id]||"—")],["Messages",row=>esc(row.messages)],["",row=>`<button type="button" data-open="${esc(row.id)}">Open conversation</button>`]]):emptyState("No conversations found","Adjust the filters or try a different search.");
+ }
+ async function load(){
+  const query=new URLSearchParams();
+  if($("#history-user")?.value)query.set("user_id",$("#history-user").value);
+  if($("#history-client").value)query.set("client_id",$("#history-client").value);
+  $("#history-error").textContent="";$("#history-results").innerHTML='<p class="m">Loading conversations…</p>';
+  try{conversations=await api("/conversations?"+query);render()}
+  catch(error){$("#history-error").textContent=`Could not load conversation history: ${error.message}`}
+ }
+ $("#history-user")&&($("#history-user").onchange=load);
+ $("#history-client").onchange=load;$("#history-search").oninput=render;await load();
+ $("#main").onclick=async event=>{
+  const button=event.target.closest("[data-open]");if(!button)return;
+  const detail=$("#history-detail");detail.innerHTML='<section class="content-panel m">Loading conversation…</section>';
+  try{
+   const conversation=await api("/conversations/"+button.dataset.open);
+   detail.innerHTML=`<section class="content-panel"><div class="content-panel-heading"><div><h2>Conversation detail</h2><p>${T(conversation.created_at)} · ${nm(conversation.user_id)}</p></div><span class="m">${esc(conversation.messages)} messages</span></div>${conversation.history.length?conversation.history.map(message=>`<div class="chat-message ${message.role==="user"?"user":"assistant"}" style="margin:8px 0"><div class="chat-message-meta"><span>${esc(message.role)} · ${esc(message.input_tokens)} in / ${esc(message.output_tokens)} out tokens</span><span>${T(message.created_at)}</span></div><div class="chat-message-body">${markdown(message.content)}</div></div>`).join(""):emptyState("No messages","This conversation does not contain any messages.")}</section>`;
+  }catch(error){detail.innerHTML=`<div class="content-panel BLOCK">${esc(error.message)}</div>`}
+ };
+}
+async function vDec(){
+ $("#main").innerHTML=pageHeading("Decisions","Inspect recent policy outcomes and the governance checks behind them.")+
+ `<div id="decision-metrics"></div><div class="filter-bar"><label>Decision<select id="decision-filter"><option value="">All decisions</option><option>ALLOW</option><option>BLOCK</option><option>REVIEW</option></select></label><input id="decision-search" type="search" placeholder="Search prompts, people, topics, or reasons…" aria-label="Search decisions"></div><section class="content-panel"><div class="content-panel-heading"><div><h2>Recent policy decisions</h2><p>Showing the latest role-scoped records returned by the existing decisions endpoint.</p></div></div><div id="decision-results"></div></section>`;
+ const rows=await api("/decisions");
+ function render(){
+  const filter=$("#decision-filter").value,search=$("#decision-search").value.trim().toLowerCase();
+  const counts={ALLOW:0,BLOCK:0,REVIEW:0};rows.forEach(row=>{if(row.decision in counts)counts[row.decision]++});
+  $("#decision-metrics").innerHTML=metricCards([["Allowed",counts.ALLOW],["Blocked",counts.BLOCK],["Held for review",counts.REVIEW]]);
+  const matching=rows.filter(row=>(!filter||row.decision===filter)&&[names[row.user_id],row.topic,row.prompt,(row.reasons||[]).join(" ")].some(value=>String(value||"").toLowerCase().includes(search)));
+  $("#decision-results").innerHTML=matching.length?table(matching,[["Time",row=>T(row.created_at)],["Employee",row=>nm(row.user_id)],["Decision",row=>badge(row.decision)],["Topic",row=>esc(row.topic||"—")],["Prompt",row=>`<details class="decision-prompt"><summary>${esc(row.prompt.slice(0,100))}${row.prompt.length>100?"…":""}</summary><p>${esc(row.prompt)}</p></details>`],["Why",row=>esc((row.reasons||[]).join(" · ")||"—")]]):emptyState("No decisions match","Change the decision filter or search terms.");
+ }
+ $("#decision-filter").onchange=render;$("#decision-search").oninput=render;render();
+}
+async function vAlerts(){
+ const [alerts,decisions,departments]=await Promise.all([api("/alerts"),api("/decisions"),api("/departments")]);
+ const departmentNames=Object.fromEntries(departments.map(department=>[department.id,department.name]));
+ const counts={ALLOW:0,BLOCK:0,REVIEW:0},severity={high:0,medium:0,low:0},violations={};
+ decisions.forEach(decision=>{if(decision.decision in counts)counts[decision.decision]++;if(decision.decision==="BLOCK"){const key=decision.department_id||0;violations[key]=(violations[key]||0)+1}});
+ alerts.forEach(alert=>{const key=String(alert.severity||"").toLowerCase();if(key in severity)severity[key]++});
+ const violationRows=Object.entries(violations).map(([id,value])=>({name:departmentNames[id]||"Company-wide",count:value})).sort((a,b)=>b.count-a.count);
+ const maxViolation=Math.max(1,...violationRows.map(row=>row.count));
+ $("#main").innerHTML=pageHeading("Security Monitoring","Monitor policy outcomes, open alerts, and department-scoped activity.")+
+ metricCards([["Allowed prompts",counts.ALLOW],["Blocked prompts",counts.BLOCK],["Awaiting review",counts.REVIEW],["Open alerts",alerts.length]])+
+ `<section class="content-panel"><div class="content-panel-heading"><div><h2>Open security alerts</h2><p>Resolve an alert after review. Resolved alerts are removed from this active queue.</p></div><div class="severity-grid">${["high","medium","low"].map(level=>`<div class="severity-card ${level}"><span>${level} risk</span><strong>${severity[level]}</strong></div>`).join("")}</div></div><div class="filter-bar"><input id="alert-search" type="search" placeholder="Search alert, employee, or detail…" aria-label="Search security alerts"></div><p id="alert-action-error" class="BLOCK" role="status" aria-live="polite"></p><div id="alert-results"></div></section>
+ <div class="monitoring-grid"><section class="content-panel"><div class="content-panel-heading"><div><h2>Department violations</h2><p>Blocked decision count in the latest available records.</p></div></div><div class="activity-bars">${violationRows.length?violationRows.map(row=>`<div class="activity-bar-row"><span class="activity-bar-label">${esc(row.name)}</span><div class="activity-bar-track"><span style="width:${row.count/maxViolation*100}%"></span></div><span class="activity-bar-value">${row.count}</span></div>`).join(""):emptyState("No blocked prompts","There are no blocked decisions in the records returned.")}</div></section>
+ <section class="content-panel"><div class="content-panel-heading"><div><h2>Recent prompt activity</h2><p>Latest role-scoped governance decisions.</p></div></div><div class="event-list">${decisions.slice(0,8).length?decisions.slice(0,8).map(decision=>`<div class="event-item"><div class="event-item-main"><div class="event-item-title">${nm(decision.user_id)} ${badge(decision.decision)} <span class="m">${esc(decision.topic||"")}</span></div><div class="event-item-detail">${esc(decision.prompt.slice(0,150))}${decision.prompt.length>150?"…":""}</div></div><time class="event-item-time">${T(decision.created_at)}</time></div>`).join(""):emptyState("No recent activity","Governance decisions will appear here.")}</div></section></div>`;
+ function renderAlerts(){
+  const search=$("#alert-search").value.trim().toLowerCase();
+  const rows=alerts.filter(alert=>[alert.kind,alert.detail,names[alert.user_id],alert.severity].some(value=>String(value||"").toLowerCase().includes(search)));
+  $("#alert-results").innerHTML=rows.length?table(rows,[["Time",alert=>T(alert.created_at)],["Severity",alert=>badge(alert.severity)],["Employee",alert=>nm(alert.user_id)],["Type",alert=>esc(alert.kind)],["Detail",alert=>esc(alert.detail)],["",alert=>`<button type="button" data-res="${alert.id}">Resolve</button>`]]):emptyState("No open alerts","There are no open alerts matching this search.");
+ }
+ $("#alert-search").oninput=renderAlerts;renderAlerts();
+ $("#main").onclick=async event=>{
+  const button=event.target.closest("[data-res]");if(!button)return;
+  button.disabled=true;$("#alert-action-error").textContent="";
+  try{await send("POST",`/alerts/${button.dataset.res}/resolve`);await run(vAlerts)}
+  catch(error){$("#alert-action-error").textContent=`Could not resolve alert: ${error.message}`;button.disabled=false}
+ };
+}
+async function vRev(){
+ const reviews=await api("/reviews");
+ $("#main").innerHTML=pageHeading("Reviews","Review held prompts for your department and record an auditable decision.")+
+ `<section class="content-panel"><div class="content-panel-heading"><div><h2>Pending review queue</h2><p>Approving a request resumes the existing governed provider flow.</p></div><span class="b REVIEW">${reviews.length} pending</span></div><p id="review-page-error" class="BLOCK" role="status" aria-live="polite"></p><div id="review-results" class="review-list"></div></section>`;
+ $("#review-results").innerHTML=reviews.length?reviews.map(review=>`<article class="review-item" data-review-id="${review.id}"><div class="review-item-header"><div><strong>${nm(review.user_id)}</strong><div class="m">Review request #${review.id}</div></div><time>${T(review.created_at)}</time></div><div class="review-prompt">${esc(review.prompt)}</div><div class="review-actions"><textarea rows="2" data-review-note aria-label="Optional audit note for request ${review.id}" placeholder="Optional note for the audit log"></textarea><button class="review-approve" type="button" data-review-action="approve">Approve</button><button class="review-reject" type="button" data-review-action="reject">Reject</button></div><p class="BLOCK" data-review-error role="status" aria-live="polite"></p></article>`).join(""):emptyState("No prompts need review","New requests held by policy will appear here.");
+ $("#main").onclick=async event=>{
+  const button=event.target.closest("[data-review-action]");if(!button)return;
+  const item=button.closest("[data-review-id]"),id=item.dataset.reviewId,action=button.dataset.reviewAction;
+  const note=item.querySelector("[data-review-note]").value.trim()||null;
+  item.querySelectorAll("button").forEach(control=>control.disabled=true);item.querySelector("[data-review-error]").textContent="";
+  try{await send("POST",`/reviews/${id}/${action}`,{note});await run(vRev)}
+  catch(error){item.querySelector("[data-review-error]").textContent=`Could not ${action} this request: ${error.message}`;item.querySelectorAll("button").forEach(control=>control.disabled=false)}
+ };
+}
+async function vAna(){
+ const departments=await api("/departments");
+ if(!departments.length){$("#main").innerHTML=pageHeading("Usage Analytics","Review token usage and policy activity for your authorized scope.")+emptyState("No departments available","Your account has no department analytics available.");return}
+ $("#main").innerHTML=pageHeading("Usage Analytics","Review token usage and policy activity for your authorized scope.")+
+ `<div class="filter-bar"><label>Department<select id="usage-department">${departments.map(department=>`<option value="${department.id}">${esc(department.name)}</option>`).join("")}</select></label><span class="m">Department choices are restricted by your role.</span></div><div id="usage-results" class="workspace-stack"></div>`;
+ async function load(){
+  const department=departments.find(item=>String(item.id)===$("#usage-department").value);
+  const analytics=await api(`/departments/${$("#usage-department").value}/analytics`);
+  const decisions=analytics.decisions||{},total=Object.values(decisions).reduce((sum,value)=>sum+Number(value||0),0);
+  const dayRows=analytics.by_day||[],employeeRows=analytics.by_employee||[];
+  const maximumDay=Math.max(1,...dayRows.map(item=>Number(item.prompts||0))),maximumEmployee=Math.max(1,...employeeRows.map(item=>Number(item.prompts||0)));
+  let companySummary="";
+  if(MGR){
+   const summary=await api("/reports/summary");
+   companySummary=`<section class="content-panel"><div class="content-panel-heading"><div><h2>Company-wide decisions</h2><p>Aggregated across all departments; individual prompts remain in their scoped views.</p></div></div>${table(summary.decisions,[["Department",row=>esc(row.department)],["Decision",row=>badge(row.decision)],["Count",row=>esc(row.count)]])}</section>`;
+  }
+  $("#usage-results").innerHTML=metricCards([["Department",department?.name||"—"],["Total decisions",total],["Input tokens",Number(analytics.input_tokens||0).toLocaleString()],["Output tokens",Number(analytics.output_tokens||0).toLocaleString()],["Open alerts",analytics.open_alerts||0]])+
+  `<div class="monitoring-grid"><section class="content-panel"><div class="content-panel-heading"><div><h2>Decision mix</h2><p>Role-scoped outcomes for this department.</p></div></div><div class="severity-grid">${["ALLOW","REVIEW","BLOCK"].map(key=>`<div class="severity-card ${key==="ALLOW"?"low":key==="BLOCK"?"high":"medium"}"><span>${key==="ALLOW"?"Allowed":key==="BLOCK"?"Blocked":"Review"}</span><strong>${Number(decisions[key]||0).toLocaleString()}</strong></div>`).join("")}</div></section>
+  <section class="content-panel"><div class="content-panel-heading"><div><h2>Token consumption</h2><p>Recorded provider message usage.</p></div></div><div class="event-list"><div class="event-item"><span>Input tokens</span><strong>${Number(analytics.input_tokens||0).toLocaleString()}</strong></div><div class="event-item"><span>Output tokens</span><strong>${Number(analytics.output_tokens||0).toLocaleString()}</strong></div><div class="event-item"><span>Total decisions</span><strong>${total.toLocaleString()}</strong></div></div></section></div>
+  <div class="monitoring-grid"><section class="content-panel"><div class="content-panel-heading"><div><h2>Daily activity</h2><p>Prompt decision volume by day.</p></div></div><div class="activity-bars">${dayRows.length?dayRows.map(row=>`<div class="activity-bar-row"><span class="activity-bar-label">${esc(row.day)}</span><div class="activity-bar-track"><span style="width:${Number(row.prompts||0)/maximumDay*100}%"></span></div><span class="activity-bar-value">${Number(row.prompts||0).toLocaleString()}</span></div>`).join(""):emptyState("No daily activity","Decision activity will appear as prompts are evaluated.")}</div></section>
+  <section class="content-panel"><div class="content-panel-heading"><div><h2>Employee activity</h2><p>Prompt count by employee.</p></div></div><div class="activity-bars">${employeeRows.length?employeeRows.map(row=>`<div class="activity-bar-row"><span class="activity-bar-label" title="${esc(row.name)}">${esc(row.name)}</span><div class="activity-bar-track"><span style="width:${Number(row.prompts||0)/maximumEmployee*100}%"></span></div><span class="activity-bar-value">${Number(row.prompts||0).toLocaleString()}</span></div>`).join(""):emptyState("No employee activity","No prompt activity is available for this department.")}</div></section></div>${companySummary}`;
+ }
+ $("#usage-department").onchange=()=>load().catch(error=>{$("#usage-results").innerHTML=`<div class="content-panel BLOCK">${esc(error.message)}</div>`});
+ await load();
+}
+async function vPol(){
+ const departments=await api("/departments");
+ if(!departments.length){$("#main").innerHTML=pageHeading("Policies","Manage governance controls available to your role.")+emptyState("No departments available","Your account has no department policy access.");return}
+ $("#main").innerHTML=pageHeading("Policies","Review global and department policy settings. Existing governance rules remain enforced by the server.")+
+ `<div class="policy-grid">${MGR?`<section class="policy-panel"><h2>Global policy</h2><p class="m">Applies company-wide. Only company managers can edit global settings.</p><textarea id="global-policy" aria-label="Global policy JSON" spellcheck="false"></textarea><p id="global-policy-status" class="m" role="status" aria-live="polite"></p><button id="save-global-policy" type="button">Save global policy</button></section>`:""}
+ <section class="policy-panel"><h2>Department policy</h2><p class="m">Department settings can only tighten the global policy.</p><label class="data-field">Department<select id="policy-department">${departments.map(department=>`<option value="${department.id}">${esc(department.name)}</option>`).join("")}</select></label><textarea id="department-policy" aria-label="Department policy JSON" spellcheck="false"></textarea><p id="department-policy-status" class="m" role="status" aria-live="polite"></p><button id="save-department-policy" type="button">Save department policy</button><details><summary class="m">View effective policy</summary><pre id="effective-policy"></pre></details></section></div>`;
+ if(MGR){
+  $("#global-policy").value=JSON.stringify(await api("/admin/policy/global"),null,2);
+  $("#save-global-policy").onclick=async()=>{
+   const status=$("#global-policy-status"),button=$("#save-global-policy");button.disabled=true;status.textContent="";status.className="m";
+   try{await send("PUT","/admin/policy/global",JSON.parse($("#global-policy").value));status.textContent="Global policy saved."}
+   catch(error){status.textContent=`Could not save global policy: ${error.message}`;status.className="BLOCK"}
+   finally{button.disabled=false}
+  };
+ }
+ async function load(){
+  const policy=await api(`/departments/${$("#policy-department").value}/policy`);
+  $("#department-policy").value=JSON.stringify(policy.department_settings,null,2);
+  $("#effective-policy").textContent=JSON.stringify(policy.effective,null,2);
+ }
+ $("#policy-department").onchange=()=>load().catch(error=>{$("#department-policy-status").textContent=`Could not load policy: ${error.message}`;$("#department-policy-status").className="BLOCK"});
+ $("#save-department-policy").onclick=async()=>{
+  const status=$("#department-policy-status"),button=$("#save-department-policy");button.disabled=true;status.textContent="";status.className="m";
+  try{await send("PUT",`/departments/${$("#policy-department").value}/policy`,JSON.parse($("#department-policy").value));status.textContent="Department policy saved.";await load()}
+  catch(error){status.textContent=`Could not save or refresh department policy: ${error.message}`;status.className="BLOCK"}
+  finally{button.disabled=false}
+ };
+ await load();
+}
+function vSettings(){
+ const role=ME.roles.map(value=>value.replace(/_/g," ").replace(/\b\w/g,char=>char.toUpperCase())).join(", ");
+ $("#main").innerHTML=pageHeading("Settings","Account and session details for the current authenticated workspace.")+
+ `<div class="settings-grid"><section class="settings-panel"><h2>Account</h2><dl class="settings-kv"><dt>Name</dt><dd>${esc(ME.full_name)}</dd><dt>Email</dt><dd>${esc(ME.email)}</dd><dt>Employee code</dt><dd>${esc(ME.employee_code)}</dd><dt>Role</dt><dd>${esc(role)}</dd><dt>Department</dt><dd>${esc(ME.department||"Company-wide")}</dd><dt>Account status</dt><dd>${ME.is_active?"Active":"Inactive"}</dd></dl></section>
+ <section class="settings-panel"><h2>Session</h2><p class="m">Your current sign-in uses the platform's existing authenticated session and role-based access controls.</p><div class="notice-panel">Signing out clears this browser session's access token. Signing in again is required to continue.</div><button id="settings-signout" type="button" style="margin-top:12px">Sign out</button></section></div>
+ <p class="m" style="margin-top:14px">Personal preferences and password changes are not exposed by the current application API.</p>`;
+ $("#settings-signout").onclick=signout;
+}
 async function vAdmin(){
  const [us,cl,ds]=await Promise.all([api("/users"),api("/clients"),api("/departments")]);
  const deptOptions=ds.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join("");
- $("#main").innerHTML=`<div class="c"><h3 style="margin-top:0">Add employee</h3>
- <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px">
+ const deptNames=Object.fromEntries(ds.map(department=>[department.id,department.name]));
+ const userColumns=[["Code",user=>esc(user.employee_code)],["Name",user=>esc(user.full_name)],["Email",user=>esc(user.email)],["Role",user=>esc(user.roles.join(", "))],["Active",user=>`<span class="b ${user.is_active?"ALLOW":"BLOCK"}">${user.is_active?"Active":"Inactive"}</span>`],
+ ["",user=>`<button data-e-toggle="${user.id}" data-value="${user.is_active?0:1}">${user.is_active?"Disable":"Enable"}</button> <button data-e-unlock="${user.id}">Unlock</button> ${user.is_active?`<button data-e-remove="${user.id}">Remove</button>`:""}`]];
+ const renderUsers=search=>{
+  const query=search.trim().toLowerCase();
+  const matching=us.filter(user=>[user.employee_code,user.full_name,user.email,user.roles.join(" ")].some(value=>String(value||"").toLowerCase().includes(query)));
+  $("#people-table").innerHTML=matching.length?table(matching,userColumns):emptyState("No people found","Try another name, email, employee code, or role.");
+ };
+ $("#main").innerHTML=pageHeading("People & Departments","Manage people and client access within the departments visible to your role.")+
+ metricCards([["People",us.length],["Employees",us.filter(user=>user.roles.includes("employee")).length],["Departments",ds.length],["Clients",cl.length]])+
+ `<section class="management-panel"><h2>Add employee</h2><p>${MGR?"Create a user and assign their role and department.":"Add an employee to your department."}</p>
+ <div class="management-fields">
  <input id="nu-code" placeholder="Employee code">
  <input id="nu-name" placeholder="Full name">
  <input id="nu-email" type="email" placeholder="Email">
  <input id="nu-pass" type="password" minlength="10" placeholder="Password (10+ chars)">
  ${MGR?`<select id="nu-role"><option value="employee">Employee</option><option value="department_head">Department Head</option><option value="manager">Manager</option></select><select id="nu-dept">${deptOptions}</select>`:`<input value="Employee" disabled>`}
- </div><button id="nu-add" style="margin-top:8px">Add employee</button></div>
- <h3>Employees</h3>`+table(us,[["Code",u=>esc(u.employee_code)],["Name",u=>esc(u.full_name)],["Email",u=>esc(u.email)],["Role",u=>esc(u.roles.join(", "))],["Active",u=>u.is_active?"yes":"no"],
- ["",u=>`<button data-e-toggle="${u.id}" data-value="${u.is_active?0:1}">${u.is_active?"Disable":"Enable"}</button> <button data-e-unlock="${u.id}">Unlock</button> ${u.is_active?`<button data-e-remove="${u.id}">Remove</button>`:""}`]])+
- `<div class="c"><h3 style="margin-top:0">Add client</h3><div style="display:grid;grid-template-columns:minmax(180px,1fr) ${MGR?"minmax(180px,1fr)":""};gap:8px"><input id="nc-name" placeholder="Client name">${MGR?`<select id="nc-dept">${deptOptions}</select>`:""}</div><button id="nc-add" style="margin-top:8px">Add client</button></div>
- <h3>Clients</h3>`+table(cl,[["Name",c=>esc(c.name)],["Department",c=>esc(ds.find(d=>d.id===c.department_id)?.name||c.department_id)],["",c=>`<button data-c-remove="${c.id}">Remove</button>`]])+
- (MGR?`<h3>Audit log</h3><div id="audit"></div>`:"");
+ </div><button id="nu-add" style="margin-top:10px">Add employee</button></section>
+ <section class="content-panel"><div class="management-title" style="margin-top:0"><h2>People</h2><span class="m">${us.length} visible accounts</span></div><div class="filter-bar"><input id="people-search" type="search" placeholder="Search name, email, code, or role…" aria-label="Search people"></div><div id="people-table" style="margin-top:12px"></div></section>
+ <section class="content-panel" style="margin-top:14px"><div class="content-panel-heading"><div><h2>Departments</h2><p>Department and membership data visible to your role.</p></div></div>${table(ds,[["Department",department=>esc(department.name)],["Employees",department=>us.filter(user=>user.department_id===department.id&&user.roles.includes("employee")).length],["Department heads",department=>us.filter(user=>user.department_id===department.id&&user.roles.includes("department_head")).length]])}</section>
+ <div class="management-title"><h2>Clients</h2><span class="m">${cl.length} visible profiles</span></div>
+ <section class="management-panel"><h2>Add client</h2><p>Client access continues to follow your existing department permissions.</p><div class="management-fields"><input id="nc-name" placeholder="Client name">${MGR?`<select id="nc-dept">${deptOptions}</select>`:""}</div><button id="nc-add" style="margin-top:10px">Add client</button></section>
+ <section class="content-panel">${table(cl,[["Name",client=>esc(client.name)],["Department",client=>esc(deptNames[client.department_id]||client.department_id)],["Industry",client=>esc(client.industry)],["Status",client=>esc(client.status)],["",client=>`<button data-c-remove="${client.id}">Remove</button>`]])}</section>
+ ${MGR?`<section class="content-panel" style="margin-top:14px"><div class="content-panel-heading"><div><h2>Audit log</h2><p>Recent administrative actions.</p></div></div><div id="audit"></div></section>`:""}`;
+ $("#people-search").oninput=()=>renderUsers($("#people-search").value);renderUsers("");
  $("#nu-add").onclick=async()=>{
   try{await send("POST","/admin/users",{full_name:$("#nu-name").value.trim(),email:$("#nu-email").value.trim(),password:$("#nu-pass").value,employee_code:$("#nu-code").value.trim(),role:MGR?$("#nu-role").value:"employee",department_id:MGR?+$("#nu-dept").value:null});run(vAdmin)}catch(e){alert(e.message)}
  };

@@ -1,0 +1,114 @@
+{
+  "project": "Company AI Governance & Monitoring Platform",
+  "source": "Reconstructed from the original Stage 5/6 request and checked against the existing frontend and README.",
+  "stages": [
+    {
+      "id": "stage-5",
+      "title": "Monitoring and management pages",
+      "status": "completed",
+      "tasks": [
+        {
+          "id": "S5-01",
+          "title": "Redesigning security monitoring",
+          "status": "completed",
+          "requirements": ["ST5-01"],
+          "files": ["../../static/index.html"],
+          "acceptance": [
+            "Recent activity, decisions, and security alerts use existing APIs.",
+            "Severity and decision states are visually distinguishable.",
+            "Existing governance and audit behavior is preserved."
+          ]
+        },
+        {
+          "id": "S5-02",
+          "title": "Redesigning prompt history and decisions",
+          "status": "completed",
+          "requirements": ["ST5-02"],
+          "files": ["../../static/index.html"],
+          "acceptance": [
+            "Authorized history and decision details are available.",
+            "Role and department scope remains enforced."
+          ]
+        },
+        {
+          "id": "S5-03",
+          "title": "Redesigning the review workflow",
+          "status": "completed",
+          "requirements": ["ST5-03"],
+          "files": ["../../static/index.html"],
+          "acceptance": [
+            "Authorized reviewers can inspect and action held prompts.",
+            "Review actions continue through existing backend endpoints."
+          ]
+        },
+        {
+          "id": "S5-04",
+          "title": "Redesigning management pages",
+          "status": "completed",
+          "requirements": ["ST5-04"],
+          "files": ["../../static/index.html"],
+          "acceptance": [
+            "Clients, people/departments, and policy views use current backend data.",
+            "Management controls remain role- and department-scoped."
+          ]
+        },
+        {
+          "id": "S5-05",
+          "title": "Completing settings and page quality",
+          "status": "completed",
+          "requirements": ["ST5-05"],
+          "files": ["../../static/index.html"],
+          "acceptance": [
+            "Account/session details and sign-out are available.",
+            "Forms, tables, empty states, and errors remain readable and usable."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stage-6",
+      "title": "Responsive and regression validation",
+      "status": "completed",
+      "tasks": [
+        {
+          "id": "S6-01",
+          "title": "Validating responsive layouts",
+          "status": "completed",
+          "requirements": ["ST6-01", "ST6-04"],
+          "files": ["../../static/index.html"],
+          "acceptance": [
+            "Narrow layouts do not overflow horizontally.",
+            "Forms, cards, tables, and navigation remain usable."
+          ]
+        },
+        {
+          "id": "S6-02",
+          "title": "Validating role-specific navigation",
+          "status": "completed",
+          "requirements": ["ST6-02"],
+          "files": ["../../static/index.html"],
+          "acceptance": [
+            "Manager, department-head, and employee views were checked.",
+            "Employee navigation omits staff-only pages and department heads remain scoped."
+          ]
+        },
+        {
+          "id": "S6-03",
+          "title": "Checking existing feature behavior",
+          "status": "completed",
+          "requirements": ["ST6-03"],
+          "files": [
+            "../../app/main.py",
+            "../../app/governance.py",
+            "../../app/rbac.py",
+            "../../tests/test_platform.py"
+          ],
+          "acceptance": [
+            "Existing endpoints and verification flow remain in use.",
+            "Automated regression suite was run; current results are recorded in validation.md."
+          ]
+        }
+      ]
+    }
+  ]
+}
